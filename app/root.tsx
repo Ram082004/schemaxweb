@@ -1,0 +1,103 @@
+import { useLayoutEffect, useRef } from "react";
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation, useNavigationType } from "react-router";
+
+import type { Route } from "./+types/root";
+import { SITE } from "./lib/site";
+import { themeBootScript } from "./lib/theme";
+import "./app.css";
+
+export const links: Route.LinksFunction = () => [
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap",
+  },
+  { rel: "icon", href: "/favicon.png", type: "image/png" },
+  { rel: "apple-touch-icon", href: "/images/logo.png" },
+];
+
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  url: SITE.url,
+  sameAs: [SITE.youtube],
+  contactPoint: { "@type": "ContactPoint", telephone: "+91-77086-84274", contactType: "customer support" },
+};
+
+/**
+ * The page uses smooth scrolling for in-page links (#features, #download).
+ * When the PAGE changes, the jump to the top must be instant, or the new page is first shown at the
+ * old scroll position and then visibly glides up. This runs just before <ScrollRestoration /> scrolls.
+ */
+function InstantPageScroll() {
+  const { pathname, hash } = useLocation();
+  const nav = useNavigationType();
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const html = document.documentElement;
+    html.style.scrollBehavior = "auto";
+    void getComputedStyle(html).scrollBehavior; // apply it now, before React Router scrolls (back/forward)
+    // New page from a link: be at the top before the first paint, instantly.
+    if (nav === "PUSH" && !hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const t = window.setTimeout(() => { html.style.scrollBehavior = ""; }, 600);
+    return () => { window.clearTimeout(t); html.style.scrollBehavior = ""; };
+  }, [pathname]);
+  return null;
+}
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <meta charSet="utf-8" />
+        {/* Sets light/dark before the first paint (see app/lib/theme.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#042f2e" />
+        <Meta />
+        <Links />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+      </head>
+      <body>
+        {children}
+        <InstantPageScroll />
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  let message = "Something went wrong";
+  let details = "An unexpected error occurred.";
+  let stack: string | undefined;
+
+  if (isRouteErrorResponse(error)) {
+    message = error.status === 404 ? "Page not found" : "Error";
+    details = error.status === 404 ? "The page you asked for does not exist." : error.statusText || details;
+  } else if (import.meta.env.DEV && error && error instanceof Error) {
+    details = error.message;
+    stack = error.stack;
+  }
+
+  return (
+    <main className="wrap py-24">
+      <h1 className="text-4xl font-bold">{message}</h1>
+      <p className="mt-3 text-muted">{details}</p>
+      <a href="/" className="btn btn-dark mt-8">Back to home</a>
+      {stack && (
+        <pre className="mt-8 overflow-x-auto rounded-xl bg-teal-950 p-4 text-sm text-teal-100">
+          <code>{stack}</code>
+        </pre>
+      )}
+    </main>
+  );
+}

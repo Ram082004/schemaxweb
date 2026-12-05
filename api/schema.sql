@@ -1,0 +1,2 @@
+-- Import in hPanel → phpMyAdmin
+-- No tables yet. The blog (posts) tables will be added here.

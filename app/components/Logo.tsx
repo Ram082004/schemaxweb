@@ -1,0 +1,22 @@
+import { Link } from "react-router";
+
+/** `dark` = on an always-dark background (menu overlay, footer). Otherwise follows the theme. */
+export function Logo({ dark = false, onClick }: { dark?: boolean; onClick?: () => void }) {
+  const img = "h-9 w-9 flex-none";
+  return (
+    <Link to="/" onClick={onClick} className={`flex items-center gap-2.5 whitespace-nowrap text-[1.1rem] font-bold tracking-[-0.02em] min-[400px]:text-[1.2rem] sm:text-[1.35rem] ${dark ? "text-white" : "text-ink"}`} aria-label="Schemax Schematics home">
+      {dark ? (
+        <img src="/images/logo-light.png" alt="" width={36} height={36} className={img} />
+      ) : (
+        <>
+          {/* Navy rings on light pages, mint rings in dark mode */}
+          <img src="/images/logo.png" alt="" width={36} height={36} className={`${img} dark:hidden`} />
+          <img src="/images/logo-light.png" alt="" width={36} height={36} className={`${img} hidden dark:block`} />
+        </>
+      )}
+      <span>
+        Schemax <span className={`max-[359px]:hidden ${dark ? "text-teal-300" : "text-brand"}`}>Schematics</span>
+      </span>
+    </Link>
+  );
+}

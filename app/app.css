@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "./styles/art.css";
+
+/* =====================================================================
+   SCHEMAX THEME — the one place to change colours, fonts and sizes.
+   Components use the token names below (bg-page, text-ink, border-line,
+   text-brand …) so light and dark mode switch here, not in components.
+   ===================================================================== */
+
+/* `dark:` utilities follow the .dark class on <html> (set by the theme toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1 · Theme values ----------------------------------------------------- */
+:root {
+  --sx-page: #ffffff;        /* page background */
+  --sx-soft: #f0fdfa;        /* tinted sections (tools, process, pricing) */
+  --sx-surface: #ffffff;     /* cards, header, menus */
+  --sx-ink: #0b1f1e;         /* main text */
+  --sx-muted: #42514f;       /* secondary text */
+  --sx-line: #d5e7e4;        /* borders and dividers */
+  --sx-brand: #0f766e;       /* accent text: eyebrows, links */
+  --sx-brand-soft: #ccfbf1;  /* icon chips, big faint numbers */
+  --sx-deep: #042f2e;       /* strong button background */
+  --sx-deep-hover: #115e59;
+  --sx-on-deep: #ffffff;    /* text on a strong button */
+  --sx-shadow: 4 47 46;      /* rgb of card shadows */
+  --ease-out-soft: cubic-bezier(0.3, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --sx-page: #021716;
+  --sx-soft: #05221f;
+  --sx-surface: #072b28;
+  --sx-ink: #e6fffb;
+  --sx-muted: #9dbbb6;
+  --sx-line: #15403c;
+  --sx-brand: #5eead4;
+  --sx-brand-soft: #0e3d39;
+  --sx-deep: #2dd4bf;
+  --sx-deep-hover: #5eead4;
+  --sx-on-deep: #042f2e;
+  --sx-shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+/* 2 · Tokens → Tailwind utilities (bg-page, text-ink, border-line …) ---- */
+@theme inline {
+  --color-page: var(--sx-page);
+  --color-soft: var(--sx-soft);
+  --color-surface: var(--sx-surface);
+  --color-ink: var(--sx-ink);
+  --color-muted: var(--sx-muted);
+  --color-line: var(--sx-line);
+  --color-brand: var(--sx-brand);
+  --color-brand-soft: var(--sx-brand-soft);
+  --color-deep: var(--sx-deep);
+  --color-deep-hover: var(--sx-deep-hover);
+  --color-on-deep: var(--sx-on-deep);
+}
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Tailwind's teal-50 … teal-950 is the brand palette for always-dark areas
+     (hero, about cards, stats, footer) which look the same in both themes. */
+}
+
+/* 3 · Base ------------------------------------------------------------- */
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hd-h, 106px) + 12px); -webkit-text-size-adjust: 100%; }
+  body { @apply bg-page font-sans text-[16px] leading-[1.65] text-ink antialiased min-[521px]:text-[17px]; font-variant-ligatures: no-common-ligatures; overflow-x: hidden; transition: background-color .3s, color .3s; }
+  h1, h2, h3 { @apply font-bold leading-[1.12] tracking-[-0.02em]; }
+  :focus-visible { outline: 3px solid var(--color-teal-300); outline-offset: 3px; }
+
+  /* Slim teal scrollbar (page and inner scroll areas) */
+  * { scrollbar-width: thin; scrollbar-color: var(--color-teal-500) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--color-teal-500); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-teal-400); }
+  body.lock { overflow: hidden; }
+}
+
+/* 4 · Shared building blocks ----------------------------------------- */
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-4 min-[521px]:px-5 min-[761px]:px-6; }
+  .section { @apply py-[52px] min-[761px]:py-[72px]; }
+  .section-head { @apply mx-auto mb-7 max-w-[720px] text-center min-[761px]:mb-10; }
+  .h2 { @apply text-[clamp(1.8rem,3.6vw,2.8rem)] font-bold leading-[1.12] tracking-[-0.02em]; }
+  .lead { @apply mx-auto mt-3.5 max-w-[640px] text-[1.1rem] text-muted; }
+  .eyebrow { @apply mb-3 inline-block text-[.8rem] font-semibold uppercase tracking-[.14em] text-brand; }
+
+  .btn { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-transparent px-[26px] py-3.5 text-base font-semibold transition duration-200 hover:-translate-y-0.5; }
+  .btn-sm { @apply min-h-11 px-5 py-2.5 text-[.95rem]; }
+  .btn-primary { @apply bg-teal-400 text-teal-950 hover:bg-teal-300; }
+  .btn-dark { @apply bg-deep text-on-deep hover:bg-deep-hover; }
+  .btn-ghost { @apply border-white/35 text-white hover:bg-white/10; }
+  .btn-line { @apply border border-line text-ink hover:bg-soft; }
+
+  /* Tinted band that fades in from and out to the page colour: no hard section edges. */
+  .band { background: linear-gradient(to bottom, var(--sx-page), var(--sx-soft) 120px, var(--sx-soft) calc(100% - 120px), var(--sx-page)); }
+
+  /* Desktop monitor (Download section): black bezel, silver chin, neck and base. */
+  .mon-bezel { position: relative; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #1d2124, #0d0f11); padding: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  .mon-screen { position: relative; overflow: hidden; border-radius: 4px; color: #fff; background: radial-gradient(900px 520px at 85% 0%, rgba(45,212,191,.30), transparent 60%), radial-gradient(760px 520px at 0% 100%, rgba(13,148,136,.32), transparent 60%), linear-gradient(160deg, #0a3b38, #042f2e 55%, #031f1e); }
+  .mon-glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgba(255,255,255,.13) 0 34%, rgba(255,255,255,0) 34.2%); }
+  .mon-chin { background: linear-gradient(180deg, #eef0f2, #d6dadd); box-shadow: inset 0 1px 0 rgba(0,0,0,.08); }
+  .mon-neck { background: linear-gradient(90deg, #cfd4d7, #f1f3f4 45%, #c9ced1); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
+  .mon-base { border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #f4f5f6, #cdd2d5); box-shadow: 0 18px 30px -6px rgb(var(--sx-shadow) / .35); }
+
+  .card { @apply rounded-3xl border border-line bg-surface p-8; }
+  .shadow-soft { box-shadow: 0 30px 80px rgb(var(--sx-shadow) / .18); }
+  .shadow-lift { box-shadow: 0 18px 40px rgb(var(--sx-shadow) / .14); }
+
+  /* ✓ list used in features, pricing and the library block */
+  .ticks { @apply grid gap-2.5; }
+  .ticks li { @apply flex items-start gap-2.5; }
+  .ticks li::before { content: "✓"; @apply mt-0.5 grid h-[22px] w-[22px] flex-none place-items-center rounded-full bg-brand-soft text-[.75rem] font-bold text-brand; }
+  .ticks-dark li::before { @apply bg-teal-400/20 text-teal-300; }
+
+  .prose-legal > * + * { @apply mt-3.5; }
+  .prose-legal h3 { @apply mt-6 mb-2 text-lg font-semibold; }
+  .prose-legal p, .prose-legal li { @apply text-muted; }
+  .prose-legal strong { @apply font-semibold text-ink; }
+  .prose-legal a { @apply font-medium text-brand underline decoration-teal-400/50 underline-offset-[3px] transition hover:decoration-teal-400; }
+  .prose-legal ul { @apply grid gap-2; }
+  .prose-legal ul > li { @apply relative pl-6; }
+  .prose-legal ul > li::before { content: ""; @apply absolute left-1 top-[.68em] h-2 w-2 rounded-full bg-teal-400; }
+  .prose-legal ol { @apply grid gap-2.5; counter-reset: step; }
+  .prose-legal ol > li { @apply relative pl-10; counter-increment: step; }
+  .prose-legal ol > li::before { content: counter(step); @apply absolute left-0 top-0.5 grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-[.8rem] font-semibold text-brand; }
+  /* A highlighted note inside a section */
+  .prose-legal .note { @apply rounded-2xl border border-teal-400/40 bg-brand-soft/60 px-5 py-4 text-ink; }
+  .prose-legal .note p, .prose-legal .note li { @apply text-ink; }
+  /* Label / value cards (e.g. the two refund cases) */
+  .prose-legal .cases { @apply grid gap-3 sm:grid-cols-2; }
+  .prose-legal .cases > div { @apply rounded-2xl border border-line bg-soft p-4; }
+  .prose-legal .cases b { @apply mb-1 block text-ink; }
+}
+
+/* ---------- Download: dive into the monitor (see Download.tsx) ---------- */
+.dl-track { position: relative; height: 230vh; }
+.dl-stage {
+  position: sticky; top: var(--hd-h, 68px); overflow: hidden;
+  height: calc(100vh - var(--hd-h, 68px)); height: calc(100svh - var(--hd-h, 68px));
+  background: radial-gradient(60% 55% at 50% 45%, rgba(45,212,191,.16), transparent 70%);
+}
+.dl-bezel, .dl-screen { position: absolute; inset: 0; }
+.dl-bezel { background: linear-gradient(180deg, #1d2124, #0d0f11); }
+.dl-stand { position: absolute; left: 0; top: 0; transform-origin: 50% 0; opacity: 0; }
+.dl-stand .mon-chin { height: var(--chin); border-radius: 0 0 14px 14px; }
+.dl-stand .mon-neck { height: var(--neck); width: 17%; margin-inline: auto; }
+.dl-stand .mon-base { height: var(--base); width: 32%; margin-inline: auto; }
+.dl-stand::after { content: ""; display: block; width: 46%; height: calc(var(--base) * 2.2); margin: 0 auto; background: radial-gradient(closest-side, rgb(var(--sx-shadow) / .28), transparent); }
+.dl-glare { left: 0; top: 0; right: auto; bottom: auto; transform-origin: 0 0; }
+.dl-anchor { position: absolute; inset-inline: 0; bottom: 0; pointer-events: none; height: calc(100vh - var(--hd-h, 68px)); height: calc(100svh - var(--hd-h, 68px)); }
+.dl-load { width: 35%; animation: dl-load 1.8s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes dl-load { 0% { left: -35%; } 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .dl-track { height: auto; }
+  .dl-stage { position: relative; top: 0; }
+}
+
+/* ---- Blog design helpers ---- */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* 03 board map */
+.pcb {
+  background-image:
+    radial-gradient(circle at 20px 20px, rgba(94, 234, 212, 0.25) 1.5px, transparent 2px),
+    linear-gradient(rgba(94, 234, 212, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 234, 212, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px, 20px 20px, 20px 20px;
+}
+
+/* 05 / 11 ticker */
+.ticker { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.ticker-track { animation: ticker 28s linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* 06 pinboard: green self-healing cutting mat */
+.bench-mat {
+  background-color: #0f5132;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+/* 07 tiles: results fade in on change */
+.fade-in > * { animation: fadeUp 0.45s ease both; }
+.fade-in > *:nth-child(2) { animation-delay: 0.05s; }
+.fade-in > *:nth-child(3) { animation-delay: 0.1s; }
+.fade-in > *:nth-child(n + 4) { animation-delay: 0.15s; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

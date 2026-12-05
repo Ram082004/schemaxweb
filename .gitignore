@@ -1,0 +1,15 @@
+.DS_Store
+.env
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+config.php
+.env
+
+# Local tool and npm caches
+.npm-cache/
+.agents/
+*.log
