@@ -10,7 +10,7 @@
   --sx: 60%; --sy: 45%; --sr: 300px;
   background:
     linear-gradient(to bottom, transparent 62%, #042f2e 100%),
-    radial-gradient(900px 620px at 78% 38%, rgba(20,184,166,.22) 0%, transparent 62%),
+    radial-gradient(900px 620px at 50% 40%, rgba(20,184,166,.22) 0%, transparent 62%),
     radial-gradient(800px 500px at 0% 100%, #0a3b38 0%, transparent 60%),
     #042f2e;
   touch-action: pan-y;
@@ -22,7 +22,6 @@
 @keyframes h-rise { from { transform: translateY(112%); } to { transform: none; } }
 @keyframes h-fade { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes h-shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
-@keyframes ha-in { from { opacity: 0; transform: perspective(1400px) translateY(70px) rotateX(18deg) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } }
 .h-line { display: block; animation: h-rise 1.1s cubic-bezier(.16,1,.3,1) .05s both; }
 .h-line.l2 { animation-delay: .17s; }
@@ -32,12 +31,11 @@
   animation: h-rise 1.1s cubic-bezier(.16,1,.3,1) .17s both, h-shine 5.5s ease-in-out 1.3s infinite alternate;
 }
 .h-fade { animation: h-fade 1s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(.32s + var(--n, 0) * .1s); }
-.ha-intro { animation: ha-in 1.6s cubic-bezier(.16,1,.3,1) .3s both; }
 
 /* Background traces: a dim layer with running current, and a bright copy shown around the pointer. */
 /* --cut is the text area: traces fade out behind the words so they never cross the copy. */
 .hero { --cut: ellipse 62% 34% at 50% 34%; }
-@media (min-width: 1024px) { .hero { --cut: ellipse 34% 44% at 26% 56%; } }
+@media (min-width: 1024px) { .hero { --cut: ellipse 40% 40% at 50% 50%; } }
 .ht-wrap {
   position: absolute; inset: 0; pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%), radial-gradient(var(--cut), transparent 0%, transparent 45%, #000 90%);
@@ -63,67 +61,8 @@
 @media (min-width: 861px) { .ht .pulse { filter: drop-shadow(0 0 5px #2dd4bf); } }
 @media (max-width: 860px) { .hero { --sr: min(210px, 46vw); } }
 
-/* The live app window. */
-.ha { position: relative; width: 100%; max-width: 640px; margin-inline: auto; perspective: 1400px; }
-.ha-tilt { position: relative; transform-style: preserve-3d; transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); }
-.ha-win {
-  position: relative; overflow: hidden; border-radius: 20px; text-align: left;
-  background: #06302e; border: 1px solid rgba(94,234,212,.3);
-  box-shadow: 0 50px 90px -40px rgba(0,0,0,.75), 0 0 0 6px rgba(45,212,191,.07), 0 0 80px -20px rgba(45,212,191,.35);
-}
-.ha-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(3,36,35,.9); border-bottom: 1px solid rgba(94,234,212,.16); }
-.ha-q { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(94,234,212,.22); font: 600 13px/1 var(--font-mono); color: #ccfbf1; }
-.ha-q svg { width: 15px; height: 15px; flex: none; color: #5eead4; }
-.ha-caret { width: 2px; height: 16px; margin-left: -6px; background: #5eead4; animation: ha-blink 1s steps(1) infinite; }
-@keyframes ha-blink { 50% { opacity: 0; } }
-.ha-mode { flex: none; padding: 7px 11px; border-radius: 99px; background: rgba(45,212,191,.13); font: 600 11px/1 var(--font-sans); color: #99f6e4; letter-spacing: .02em; }
-.ha-panes { display: grid; grid-template-columns: 1fr 1fr; }
-.ha-pane { position: relative; aspect-ratio: 26 / 22; }
-.ha-pane + .ha-pane { border-left: 1px solid rgba(94,234,212,.16); }
-.ha-pane svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ha-sch { background: #f4fbf9 radial-gradient(circle, #cde5e0 1px, transparent 1.5px) 0 0 / 13px 13px; }
-.ha-brd { background: #052725; }
-.ha-label { position: absolute; left: 10px; top: 8px; z-index: 1; font: 600 9.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #0f766e; }
-.ha-brd .ha-label { color: #5eead4; }
-.ha-status { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(94,234,212,.16); font: 500 12.5px/1.2 var(--font-sans); color: #a7d8d0; white-space: nowrap; }
-.ha-status b { color: #fff; font-family: var(--font-mono); }
-.ha-status .f-parts { color: #5eead4; }
-.ha-diode { margin-left: auto; color: #fcd34d; }
-.ha-diode b { color: #fcd34d; }
-.ha-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
-@media (max-width: 520px) {
-  .ha-win { border-radius: 16px; }
-  .ha-top { padding: 8px; gap: 8px; }
-  .ha-q { height: 30px; font-size: 12px; }
-  .ha-mode { display: none; }
-  .ha-status { font-size: 11.5px; padding: 9px 11px; }
-  .ha-status .f-parts { display: none; }
-}
-
-/* Schematic drawing */
-.ha-sch .sw rect, .ha-sch .sw path { fill: none; stroke: #134e4a; stroke-width: 1.8; }
-.ha-sch .sw rect { fill: #fff; }
-.ha-sch .sn path { fill: none; stroke: #0d9488; stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 1; }
-.ha-sch .sn circle { fill: #0d9488; }
-.ha-sch text { font: 700 10.5px var(--font-mono); fill: #134e4a; }
-.ha-sch text.dim { font-weight: 500; fill: #4b7f79; }
-.ha-sch text.sl { transition: fill .3s; }
-.ha-sch text.sl.on { fill: #0d9488; }
-
-/* Board drawing */
-.ha-brd .bb { fill: #0a3b37; stroke: rgba(45,212,191,.35); stroke-width: 1.5; }
-.ha-brd .bi rect { fill: #11504a; stroke: rgba(94,234,212,.3); }
-.ha-brd .bpin rect { fill: #c8a35a; }
-.ha-brd .bpin .bs { fill: #23302e; }
-.ha-brd text { font: 700 10.5px var(--font-mono); fill: #ccfbf1; }
-.ha-brd text.dim { font-weight: 500; fill: #7cc4bb; }
-.ha-brd .bw { fill: none; stroke: #fbbf24; stroke-width: 1.6; stroke-dasharray: 5 4; animation: bw-run 1.2s linear infinite; }
-@keyframes bw-run { to { stroke-dashoffset: -18; } }
-.ha-brd .bp circle { fill: #fbbf24; }
-.ha-brd .bp .halo { fill: rgba(251,191,36,.28); }
-
 @media (prefers-reduced-motion: reduce) {
-  .h-line, .hero-shine, .h-fade, .ha-intro, .ht-dim, .ha-caret, .ha-brd .bw { animation: none; }
+  .h-line, .hero-shine, .h-fade, .ht-dim { animation: none; }
   .ht .pulse { display: none; }
 }
 
