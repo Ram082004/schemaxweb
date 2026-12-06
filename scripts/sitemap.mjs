@@ -14,7 +14,7 @@ const urls = [];
       if (name !== "assets") walk(p);
     } else if (name === "index.html") {
       const rel = relative(ROOT, dir).split(sep).join("/");
-      const skip = SKIP.has(rel.split("/")[0]) || rel.startsWith("blog/designs");
+      const skip = SKIP.has(rel.split("/")[0]);
       if (!skip) urls.push(rel ? `${SITE}/${rel}/` : `${SITE}/`);
     }
   }

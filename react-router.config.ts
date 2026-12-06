@@ -17,9 +17,6 @@ export default {
       "/refund-policy",
       "/delivery-policy",
       "/404",
-      // Blog design previews (remove after a design is chosen)
-      "/blog/designs",
-      ...Array.from({ length: 11 }, (_, i) => `/blog/designs/${i + 1}`),
       // Task 2 adds blog posts here, e.g. ...posts.map(p => `/blog/post/${p.slug}`)
     ];
   },

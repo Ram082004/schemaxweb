@@ -6,8 +6,6 @@ export default [
     route("about", "routes/about.tsx"),
     route("pricing", "routes/pricing.tsx"),
     route("blog", "routes/blog.tsx"),
-    route("blog/designs", "routes/blog-designs.tsx"),
-    route("blog/designs/:id", "routes/blog-design.tsx"),
     route("faq", "routes/faq.tsx"),
     route("contact", "routes/contact.tsx"),
     route("privacy-policy", "routes/privacy-policy.tsx"),

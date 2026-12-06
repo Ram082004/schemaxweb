@@ -19,7 +19,6 @@ export default function Blog() {
           <p className="text-lg text-muted">Posts are coming soon. Meanwhile, watch the tutorials on YouTube.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a href={SITE.youtube} target="_blank" rel="noopener" className="btn btn-dark">YouTube channel →</a>
-            <a href="/blog/designs" className="btn btn-line">Preview the blog designs</a>
           </div>
         </div>
       </section>
