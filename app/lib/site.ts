@@ -13,6 +13,12 @@ export const SITE = {
   address: "",
   /** Installer link. Leave empty until it is ready: buttons then show a "coming soon" note. */
   download: "",
+  /** Installer details for the /download/ page. Fill them in with each new installer. */
+  version: "",
+  released: "", // YYYY-MM-DD
+  size: "", // e.g. "182 MB"
+  sha256: "",
+  logo: "/images/logo.png",
 };
 
 /** Header bar links. "Features" opens the mega menu and sits after About. */
@@ -76,23 +82,73 @@ export const LEGAL = [
   { to: "/delivery-policy", label: "Shipping and Delivery Policy", short: "Delivery", d: "How and when your plan reaches your account." },
 ] as const;
 
-type SeoInput ={ title: string; description?: string; path: string; noindex?: boolean };
+type SeoInput = {
+  title: string;
+  description?: string;
+  path: string;
+  noindex?: boolean;
+  /** Text after the title. Posts use a short one so the question stays visible in results. */
+  suffix?: string;
+  image?: string;
+  lang?: "en" | "hi";
+  /** Article pages: og:type article with published and modified dates (the sitemap reads them). */
+  article?: { published: string; modified: string };
+  /** Same page in other languages, e.g. { "en-IN": "/blog/x/", "hi-IN": "/hi/blog/y/", "x-default": "/blog/x/" }. */
+  alternates?: Record<string, string>;
+  /** Structured data for this page (one object or a list). */
+  jsonLd?: object | object[];
+};
 
-/** Per-page title, description, canonical and Open Graph tags for meta(). */
-export function seo({ title, description = SITE.description, path, noindex }: SeoInput) {
-  const url = SITE.url + (path === "/" ? "/" : `${path.replace(/\/$/, "")}/`);
-  const full = path === "/" ? title : `${title} | ${SITE.name}`;
+/** Full https URL of a site path, always with the trailing slash the pre-rendered pages use. */
+export const absUrl = (path: string) =>
+  /\.[a-z0-9]+$/i.test(path) ? SITE.url + path : SITE.url + (path === "/" ? "/" : `${path.replace(/\/$/, "")}/`);
+
+/** Per-page title, description, canonical, Open Graph, hreflang and JSON-LD tags for meta(). */
+export function seo({ title, description = SITE.description, path, noindex, suffix, image, lang = "en", article, alternates, jsonLd }: SeoInput) {
+  const url = absUrl(path);
+  const full = path === "/" ? title : `${title}${suffix ?? ` | ${SITE.name}`}`;
+  const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   return [
     { title: full },
     { name: "description", content: description },
     { tagName: "link", rel: "canonical", href: url },
-    { property: "og:type", content: "website" },
+    ...Object.entries(alternates ?? {}).map(([hl, p]) => ({ tagName: "link", rel: "alternate", hrefLang: hl, href: absUrl(p) })),
+    { property: "og:type", content: article ? "article" : "website" },
     { property: "og:site_name", content: SITE.name },
+    { property: "og:locale", content: lang === "hi" ? "hi_IN" : "en_IN" },
     { property: "og:title", content: full },
     { property: "og:description", content: description },
     { property: "og:url", content: url },
-    { property: "og:image", content: SITE.url + SITE.ogImage },
+    { property: "og:image", content: SITE.url + (image ?? SITE.ogImage) },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
     { name: "twitter:card", content: "summary_large_image" },
+    ...(article
+      ? [
+          { property: "article:published_time", content: article.published },
+          { property: "article:modified_time", content: article.modified },
+        ]
+      : []),
     ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
+    ...ld.map((o) => ({ "script:ld+json": o })),
   ];
 }
+
+/** The app as a product with its two plans in rupees (pricing and download pages). */
+export const softwareJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": `${SITE.url}/#app`,
+  name: SITE.name,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Windows 10, Windows 11",
+  description: SITE.description,
+  url: `${SITE.url}/download/`,
+  publisher: { "@id": `${SITE.url}/#org` },
+  offers: PLANS.map((p) => ({
+    "@type": "Offer",
+    name: `${p.name}, ${p.period}`,
+    price: p.price.replace(/[^\d]/g, ""),
+    priceCurrency: "INR",
+  })),
+};

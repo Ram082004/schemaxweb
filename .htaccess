@@ -21,6 +21,7 @@ ErrorDocument 404 /404/index.html
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType image/webp "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
 </IfModule>
 
 # Compress text files

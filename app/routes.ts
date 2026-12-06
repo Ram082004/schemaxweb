@@ -6,6 +6,9 @@ export default [
     route("about", "routes/about.tsx"),
     route("pricing", "routes/pricing.tsx"),
     route("blog", "routes/blog.tsx"),
+    // English guides at /blog/<slug>/, Hindi at /hi/blog/<slug>/
+    route(":lang?/blog/:slug", "routes/blog-post.tsx"),
+    route("download", "routes/download.tsx"),
     route("faq", "routes/faq.tsx"),
     route("contact", "routes/contact.tsx"),
     route("privacy-policy", "routes/privacy-policy.tsx"),

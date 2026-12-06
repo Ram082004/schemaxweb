@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
 const COLS: { h: string; links: { to: string; label: string }[] }[] = [
-  { h: "Product", links: [{ to: "/#features", label: "Features" }, { to: "/pricing", label: "Pricing" }, { to: "/#download", label: "Download" }, { to: "/blog", label: "Blog" }] },
+  { h: "Product", links: [{ to: "/#features", label: "Features" }, { to: "/pricing", label: "Pricing" }, { to: "/download", label: "Download" }, { to: "/blog", label: "Blog" }] },
   { h: "Company", links: [{ to: "/about", label: "About us" }, { to: "/faq", label: "FAQ" }, { to: "/contact", label: "Contact" }] },
   { h: "Legal", links: LEGAL.map((l) => ({ to: l.to, label: l.label.replace(" and Cancellation", "").replace("Shipping and ", "") })) },
 ];

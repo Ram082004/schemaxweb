@@ -36,8 +36,7 @@ const SVG: Record<CoverKind, string> = {
     <circle cx="200" cy="190" r="40" fill="none" stroke="#2dd4bf" stroke-width="6"/><path d="M200 190l22-22" stroke="#fcd34d" stroke-width="5" stroke-linecap="round"/>
     <circle cx="160" cy="248" r="7" fill="#5eead4"/><circle cx="240" cy="248" r="7" fill="#e11d48"/>`,
   layers: `<rect width="400" height="300" fill="#99f6e4"/>
-    ${[0, 1, 2, 3].map((i) => `<path d="M200 ${70 + i * 40}l140 40-140 40-140-40z" fill="${["#042f2e", "#0f766e", "#14b8a6", "#5eead4"][i]}" opacity="${1 - i * 0.12}" stroke="#f0fdfa" stroke-width="2"/>`).join("")}
-    <text x="30" y="40" fill="#042f2e" font-size="14" font-weight="700" font-family="JetBrains Mono,monospace">N / SHIFT+N</text>`,
+    ${[0, 1, 2, 3].map((i) => `<path d="M200 ${70 + i * 40}l140 40-140 40-140-40z" fill="${["#042f2e", "#0f766e", "#14b8a6", "#5eead4"][i]}" opacity="${1 - i * 0.12}" stroke="#f0fdfa" stroke-width="2"/>`).join("")}`,
   uart: `<rect width="400" height="300" fill="#021716"/><rect x="40" y="40" width="320" height="220" rx="14" fill="#042f2e" stroke="#115e59"/>
     <g fill="#115e59"><circle cx="62" cy="60" r="5"/><circle cx="80" cy="60" r="5"/><circle cx="98" cy="60" r="5"/></g>
     <g font-family="JetBrains Mono,monospace" font-size="13" fill="#5eead4">

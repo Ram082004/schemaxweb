@@ -1,5 +1,5 @@
 import type { Route } from "./+types/home";
-import { seo } from "~/lib/site";
+import { SITE, seo } from "~/lib/site";
 import { Hero } from "~/components/sections/Hero";
 import { AboutCards } from "~/components/sections/AboutCards";
 import { Features } from "~/components/sections/Features";
@@ -16,6 +16,7 @@ export const meta: Route.MetaFunction = () =>
     description:
       "Schemax Schematics brings schematic diagrams, BoardView, PCB layers, component search and diode readings together in one Windows app for mobile phone repair technicians.",
     path: "/",
+    jsonLd: { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: `${SITE.url}/`, inLanguage: "en-IN", publisher: { "@id": `${SITE.url}/#org` } },
   });
 
 // Same order as New folder/sample.html.

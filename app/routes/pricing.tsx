@@ -5,13 +5,14 @@ import { Download } from "~/components/sections/Download";
 import { Account } from "~/components/sections/Account";
 import { FaqList } from "~/components/sections/FaqList";
 import { SectionHead } from "~/components/sections/SectionHead";
-import { seo } from "~/lib/site";
+import { seo, softwareJsonLd } from "~/lib/site";
 
 export const meta: Route.MetaFunction = () =>
   seo({
     title: "Pricing",
     description: "Two Schemax Schematics plans with the same features: Starter ₹99 for 1 month and Pro ₹999 for 1 year. Pay inside the app with UPI or card.",
     path: "/pricing",
+    jsonLd: softwareJsonLd,
   });
 
 export default function Pricing() {

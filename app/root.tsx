@@ -15,13 +15,16 @@ export const links: Route.LinksFunction = () => [
   },
   { rel: "icon", href: "/favicon.png", type: "image/png" },
   { rel: "apple-touch-icon", href: "/images/logo.png" },
+  { rel: "alternate", type: "application/rss+xml", title: "Schemax Schematics Blog", href: "/blog/rss.xml" },
 ];
 
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${SITE.url}/#org`,
   name: SITE.name,
   url: SITE.url,
+  logo: SITE.url + SITE.logo,
   sameAs: [SITE.youtube],
   contactPoint: { "@type": "ContactPoint", telephone: "+91-77086-84274", contactType: "customer support" },
 };
@@ -49,8 +52,10 @@ function InstantPageScroll() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  // Hindi guides live under /hi/.
+  const lang = useLocation().pathname.startsWith("/hi/") ? "hi" : "en";
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         {/* Sets light/dark before the first paint (see app/lib/theme.ts) */}
