@@ -11,7 +11,7 @@ const DIV = [
 ];
 
 /**
- * Process: four numbered steps in one bordered container, split by divider lines.
+ * Process: four numbered steps in one teal-outlined container, split by divider lines.
  * `slide` brings the steps in from the left and right (About page).
  */
 export function Process({ slide = false }: { slide?: boolean }) {
@@ -21,10 +21,10 @@ export function Process({ slide = false }: { slide?: boolean }) {
         <SectionHead eyebrow="Process" title={<>From "dead phone" to the exact pin</>} />
         <Reveal
           from={slide ? "sides" : "below"}
-          className="grid overflow-hidden rounded-[26px] border border-line bg-surface shadow-[0_14px_40px_rgb(var(--sx-shadow)/.07)] sm:grid-cols-2 lg:grid-cols-4"
+          className="grid overflow-hidden rounded-[26px] border-[1.5px] border-teal-500/70 bg-surface shadow-[0_0_0_4px_rgba(45,212,191,.08),0_18px_44px_rgba(13,148,136,.12)] sm:grid-cols-2 lg:grid-cols-4 dark:border-teal-400/55 dark:shadow-[0_0_0_4px_rgba(45,212,191,.06),0_18px_44px_rgba(0,0,0,.3)]"
         >
           {STEPS.map((s, i) => (
-            <div key={s.t} className={`group relative border-line p-6 transition-colors hover:bg-soft lg:p-7 ${DIV[i]}`}>
+            <div key={s.t} className={`group relative border-teal-500/30 p-6 dark:border-teal-400/25 transition-colors hover:bg-soft lg:p-7 ${DIV[i]}`}>
               <div className="mb-4 flex items-center gap-3">
                 <span className="grid h-11 w-11 flex-none place-items-center rounded-full border-2 border-teal-400 text-[1rem] font-bold text-brand transition-colors group-hover:bg-teal-400 group-hover:text-teal-950">
                   0{i + 1}

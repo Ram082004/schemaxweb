@@ -157,10 +157,6 @@ export function Download() {
                     <small className="block text-[.8rem] font-medium opacity-75">Windows 10 &amp; 11 · 64-bit</small>
                   </span>
                 </DownloadLink>
-                <p className="mx-auto mt-4 max-w-[420px] rounded-[14px] border border-dashed border-teal-300/40 bg-white/[.06] px-3.5 py-2.5 text-[.88rem] text-teal-100 min-[861px]:hidden [@media(max-height:640px)]:hidden">
-                  Schemax is a Windows app. Open this page on your computer, or{" "}
-                  <a href="mailto:?subject=Download%20Schemax%20Desktop%20for%20Windows" className="font-semibold text-white underline underline-offset-[3px]">email yourself the link</a>.
-                </p>
                 <p className="mt-4 text-[.92rem] text-teal-100/80 sm:mt-5 sm:text-[.95rem]">
                   New to board-level repair?{" "}
                   <a href={SITE.youtube} target="_blank" rel="noopener" className="font-medium text-teal-300 underline underline-offset-[3px]">Watch our tutorials on YouTube</a>

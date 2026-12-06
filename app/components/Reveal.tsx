@@ -1,98 +1,167 @@
-import { useLayoutEffect, useRef } from "react";
-import { useLocation, useNavigationType } from "react-router";
-import gsap from "gsap";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 type Props = {
   children: React.ReactNode;
   className?: string;
+  /** Extra delay, as a share of the screen height, for each item that sits in the same row (grids). */
   stagger?: number;
   /**
-   * below: fade up as a group.
-   * sides: each child glides in on its own, alternating left and right.
-   * split: inside each child, [data-reveal="a"] slides in from one side and [data-reveal="b"]
+   * below: fade up.
+   * sides: each child glides in from the left or the right (alternating) to the centre.
+   * split: inside each child, [data-reveal="a"] comes from one side and [data-reveal="b"]
    *        from the other (alternating per child), e.g. a feature picture and its text card.
    *        Do not put Tailwind translate-* classes on the a/b elements themselves.
    */
   from?: "below" | "sides" | "split";
 };
 
-const CLEAR = "opacity,transform,translate,scale";
+// Becomes true after the first page has been painted. Until then (the pre-rendered page on
+// first load) anything already on screen stays as it is, so nothing visibly jumps.
+let painted = false;
+
+const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+type Item = { el: HTMLElement; i: number; now: number; hold: boolean };
 
 /**
- * Animates children in when they scroll into view.
- * - Uses IntersectionObserver, so it works whatever the layout above does (sticky cards, late images).
- * - Always animates TO explicit values (opacity 1, x/y 0) and clears the inline styles after,
- *   so nothing can get stuck hidden, even with its own CSS transitions.
- * - Pre-rendered HTML stays visible (nothing is hidden until the script runs), so SEO is unaffected.
+ * Scroll-linked reveal. Each child moves in as it rises into view and moves back out if you
+ * scroll back up, so the motion follows the scroll in both directions, every time.
+ * - Works with sticky children (the About cards): the position is read live every frame.
+ * - Smoothed, frame-rate independent, and only runs while the block is near the screen.
+ * - Items near the very end of the page finish when the page can't scroll any further.
+ * - Pre-rendered HTML stays fully visible until the script runs, so SEO is unaffected.
  */
-export function Reveal({ children, className = "", stagger = 0.08, from = "below" }: Props) {
+export function Reveal({ children, className = "", stagger = 0.05, from = "below" }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const nav = useNavigationType();
-  const { hash } = useLocation();
 
-  // Layout effect: decide what to hide BEFORE the first paint, so a new page never flashes.
+  useEffect(() => {
+    painted = true;
+  }, []);
+
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const kids = [...root.children] as HTMLElement[];
     if (!kids.length) return;
 
-    // Travel distance: shorter on phones so nothing pokes past the screen edge.
-    const dx = Math.min(90, window.innerWidth * 0.12);
-    const side = (i: number) => (i % 2 ? 1 : -1);
-    const parts = (el: HTMLElement) => ({
-      a: el.querySelector<HTMLElement>('[data-reveal="a"]'),
-      b: el.querySelector<HTMLElement>('[data-reveal="b"]'),
-    });
-    const targets = from === "split" ? kids.flatMap((k) => Object.values(parts(k)).filter(Boolean) as HTMLElement[]) : kids;
+    const firstLoad = !painted;
+    const items: Item[] = kids.map((el, i) => ({ el, i, now: -1, hold: false }));
+    const part = (el: HTMLElement, k: "a" | "b") => el.querySelector<HTMLElement>(`[data-reveal="${k}"]`);
+    const targets = from === "split" ? kids.flatMap((k) => [part(k, "a"), part(k, "b")].filter(Boolean) as HTMLElement[]) : kids;
 
-    const hide = (el: HTMLElement) => {
-      const i = kids.indexOf(el);
-      if (from === "sides") gsap.set(el, { opacity: 0, x: side(i) * dx, y: 0, scale: 0.98 });
-      else if (from === "split") {
-        const { a, b } = parts(el);
-        if (a) gsap.set(a, { opacity: 0, x: side(i) * dx * 1.2, scale: 0.94 });
-        if (b) gsap.set(b, { opacity: 0, x: -side(i) * dx, y: 30 });
-      } else gsap.set(el, { opacity: 0, y: 24 });
-    };
-
-    const show = (els: HTMLElement[]) => {
-      const done = { opacity: 1, x: 0, y: 0, scale: 1, overwrite: true, clearProps: CLEAR };
+    const write = (it: Item, p: number) => {
+      const { el, i } = it;
+      const side = i % 2 ? 1 : -1;
+      const dx = Math.min(from === "sides" ? 140 : 100, window.innerWidth * (from === "sides" ? 0.14 : 0.12));
       if (from === "split") {
-        els.forEach((el) => {
-          const { a, b } = parts(el);
-          if (a) gsap.to(a, { ...done, duration: 1.1, ease: "expo.out" });
-          if (b) gsap.to(b, { ...done, duration: 1.1, ease: "expo.out", delay: 0.14 });
-        });
+        const a = part(el, "a");
+        const b = part(el, "b");
+        const ea = ease(p);
+        const eb = ease(clamp((p - 0.14) / 0.86));
+        if (a) style(a, ea, `translate3d(${side * dx * 1.2 * (1 - ea)}px,0,0) scale(${0.93 + 0.07 * ea})`);
+        if (b) style(b, eb, `translate3d(${-side * dx * (1 - eb)}px,${28 * (1 - eb)}px,0)`);
       } else if (from === "sides") {
-        gsap.to(els, { ...done, duration: 1.15, ease: "expo.out" });
+        const e = ease(p);
+        style(el, e, `translate3d(${side * dx * (1 - e)}px,0,0) rotate(${side * 1.6 * (1 - e)}deg) scale(${0.95 + 0.05 * e})`);
       } else {
-        gsap.to(els, { ...done, duration: 0.7, ease: "power2.out", stagger });
+        const e = ease(p);
+        style(el, e, `translate3d(0,${30 * (1 - e)}px,0)`);
       }
     };
 
-    // Only hide what is still below the fold; anything already on screen or above stays as it is.
-    // After a link to a new page (no #hash), the page is about to jump to the top, so measure from there.
-    const vh = window.innerHeight;
-    const shift = nav === "PUSH" && !hash ? window.scrollY : 0;
-    const pending = kids.filter((el) => el.getBoundingClientRect().top + shift > vh * 0.92);
-    pending.forEach(hide);
+    // The item's own transform moves its box; undo that so the measured top is its real place.
+    const layoutTop = (it: Item) => {
+      const r = it.el.getBoundingClientRect();
+      if (from === "split" || it.now < 0 || it.now >= 1) return r.top;
+      const e = ease(it.now);
+      if (from === "below") return r.top - 30 * (1 - e);
+      const s = 0.95 + 0.05 * e;
+      return r.top + (r.height * (1 / s - 1)) / 2;
+    };
+
+    // Progress 0 → 1 as the item's top rises from the bottom of the screen to 40% of its height.
+    // Near the end of the page it finishes where the page stops scrolling.
+    const goal = (it: Item, top: number, rowIndex: number, vh: number, leftToScroll: number) => {
+      // top - leftToScroll is where this top ends up when the page is scrolled all the way down.
+      const end = Math.max(vh * 0.4, top - leftToScroll - 4);
+      const start = Math.max(vh * 1.02, end + vh * 0.3) - rowIndex * stagger * vh;
+      let p = clamp((start - top) / (start - end));
+      if (it.hold) {
+        if (top >= vh || p >= 1) it.hold = false;
+        else p = 1;
+      }
+      return p;
+    };
+
+    let raf = 0;
+    let last = 0;
+    let near = true;
+
+    const frame = (time: number) => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const leftToScroll = Math.max(0, document.documentElement.scrollHeight - vh - window.scrollY);
+      const dt = last ? Math.min(64, time - last) : 16;
+      last = time;
+      const k = 1 - Math.exp(-dt / 90);
+
+      // Read everything first, then write, so the browser lays out the page only once.
+      const tops = items.map(layoutTop);
+      const goals = items.map((it, n) => {
+        const row = tops.slice(0, n).filter((t) => Math.abs(t - tops[n]) < 6).length;
+        return goal(it, tops[n], row, vh, leftToScroll);
+      });
+
+      let moving = false;
+      items.forEach((it, n) => {
+        const g = goals[n];
+        const next = it.now < 0 ? g : Math.abs(g - it.now) < 0.002 ? g : it.now + (g - it.now) * k;
+        if (next !== it.now) {
+          it.now = next;
+          write(it, next);
+        }
+        if (next !== g) moving = true;
+      });
+      if (near || moving) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    // First load: whatever is already on screen keeps its painted state until it leaves the screen.
+    if (firstLoad) {
+      const vh = window.innerHeight;
+      items.forEach((it) => {
+        const top = it.el.getBoundingClientRect().top;
+        it.hold = top < vh;
+      });
+    }
 
     const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-        if (!hit.length) return;
-        hit.forEach((el) => io.unobserve(el));
-        show(hit);
+      ([e]) => {
+        near = e.isIntersecting;
+        if (near) kick();
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 },
+      { rootMargin: "25% 0px 25% 0px" },
     );
-    pending.forEach((el) => io.observe(el));
+    io.observe(root);
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    // Runs before the first paint of a new page, after the scroll position has been set.
+    kick();
 
     return () => {
+      cancelAnimationFrame(raf);
       io.disconnect();
-      gsap.killTweensOf(targets);
-      gsap.set(targets, { clearProps: CLEAR });
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
+      targets.forEach((el) => {
+        el.style.opacity = "";
+        el.style.transform = "";
+      });
     };
   }, [from, stagger]);
 
@@ -101,4 +170,15 @@ export function Reveal({ children, className = "", stagger = 0.08, from = "below
       {children}
     </div>
   );
+}
+
+/** Applies one frame; at the end state the inline styles are removed so CSS hover effects work. */
+function style(el: HTMLElement, e: number, transform: string) {
+  if (e >= 1) {
+    el.style.opacity = "";
+    el.style.transform = "";
+  } else {
+    el.style.opacity = String(Math.max(0, e).toFixed(3));
+    el.style.transform = transform;
+  }
 }
