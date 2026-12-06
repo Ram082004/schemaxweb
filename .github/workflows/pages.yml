@@ -1,0 +1,63 @@
+# Client preview of the site on GitHub Pages: https://<owner>.github.io/<repo>/
+#
+# Runs on every push to main, once a day just after midnight India time (so a scheduled guide
+# appears on its date without a push), and by hand: Actions → "Preview on GitHub Pages" → Run workflow.
+#
+# One-time setup: repo Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# The preview is marked noindex so Google only lists the real domain. The PHP in api/ does not
+# run on GitHub Pages (static files only); nothing on the pages needs it.
+name: Preview on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "35 18 * * *" # 00:05 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build for the /<repo>/ sub-folder
+        run: BASE_PATH="/${GITHUB_REPOSITORY#*/}/" npm run build
+        env:
+          VITE_NOINDEX: "1"
+      - name: Arrange files for GitHub Pages
+        # React Router writes the pages into build/client/<repo>/; Pages already serves everything
+        # under /<repo>/, so move them up (this replaces the SPA-fallback index.html), and add 404.html.
+        run: |
+          cd build/client
+          REPO="${GITHUB_REPOSITORY#*/}"
+          cp -r "$REPO"/. .
+          rm -rf "$REPO"
+          cp 404/index.html 404.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/client
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

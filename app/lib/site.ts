@@ -100,6 +100,12 @@ type SeoInput = {
 };
 
 /** Full https URL of a site path, always with the trailing slash the pre-rendered pages use. */
+/**
+ * A file in public/ (images, favicon) with the site's base path in front. The base is "/" on the real
+ * domain and "/web-tool/" on the GitHub Pages preview (BASE_PATH, see vite.config.ts).
+ */
+export const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/^\/+/, "");
+
 export const absUrl = (path: string) =>
   /\.[a-z0-9]+$/i.test(path) ? SITE.url + path : SITE.url + (path === "/" ? "/" : `${path.replace(/\/$/, "")}/`);
 

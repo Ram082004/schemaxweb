@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { SITE } from "~/lib/site";
+import { SITE, asset } from "~/lib/site";
 import { Icon } from "../Icon";
 import { Reveal } from "../Reveal";
 import { SectionHead } from "./SectionHead";
@@ -23,7 +23,7 @@ function SignInShot() {
     <figure className="rounded-[28px] bg-[radial-gradient(circle_at_85%_0%,rgba(255,255,255,.5),transparent_45%),linear-gradient(150deg,#ccfbf1,#5eead4)] p-5 sm:p-8 dark:bg-[radial-gradient(circle_at_85%_0%,rgba(45,212,191,.3),transparent_50%),linear-gradient(150deg,#0f766e,#042f2e)]">
       <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px]">
         <img
-          src="/images/schemax-signin.png"
+          src={asset("/images/schemax-signin.png")}
           alt="Schemax Schematics sign-in screen: username or email, password, Sign In, Register, HWID Reset and Sign in with Google"
           width={385}
           height={570}

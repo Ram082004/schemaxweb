@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation, useNavigationType } from "react-router";
 
 import type { Route } from "./+types/root";
-import { SITE } from "./lib/site";
+import { SITE, asset } from "./lib/site";
 import { themeBootScript } from "./lib/theme";
 import "./app.css";
 
@@ -13,9 +13,9 @@ export const links: Route.LinksFunction = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap",
   },
-  { rel: "icon", href: "/favicon.png", type: "image/png" },
-  { rel: "apple-touch-icon", href: "/images/logo.png" },
-  { rel: "alternate", type: "application/rss+xml", title: "Schemax Schematics Blog", href: "/blog/rss.xml" },
+  { rel: "icon", href: asset("/favicon.png"), type: "image/png" },
+  { rel: "apple-touch-icon", href: asset("/images/logo.png") },
+  { rel: "alternate", type: "application/rss+xml", title: "Schemax Schematics Blog", href: asset("/blog/rss.xml") },
 ];
 
 const orgJsonLd = {
@@ -62,6 +62,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#042f2e" />
+        {/* GitHub Pages preview only (VITE_NOINDEX=1): keep the copy out of Google; the real domain is indexed. */}
+        {import.meta.env.VITE_NOINDEX === "1" && <meta name="robots" content="noindex, nofollow" />}
         <Meta />
         <Links />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
@@ -97,7 +99,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <main className="wrap py-24">
       <h1 className="text-4xl font-bold">{message}</h1>
       <p className="mt-3 text-muted">{details}</p>
-      <a href="/" className="btn btn-dark mt-8">Back to home</a>
+      <a href={asset("/")} className="btn btn-dark mt-8">Back to home</a>
       {stack && (
         <pre className="mt-8 overflow-x-auto rounded-xl bg-teal-950 p-4 text-sm text-teal-100">
           <code>{stack}</code>

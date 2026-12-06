@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { SITE } from "~/lib/site";
+import { SITE, asset } from "~/lib/site";
 import { DownloadLink } from "../DownloadLink";
 import { Icon } from "../Icon";
 
@@ -129,7 +129,7 @@ export function Download() {
             {/* Loading screen shown before the "app" opens */}
             <div ref={boot} aria-hidden="true" className="absolute inset-0 grid place-items-center opacity-0">
               <div className="grid justify-items-center gap-4 text-center">
-                <img src="/images/logo-light.png" alt="" width={84} height={84} className="h-[84px] w-[84px]" />
+                <img src={asset("/images/logo-light.png")} alt="" width={84} height={84} className="h-[84px] w-[84px]" />
                 <b className="whitespace-nowrap text-[1.9rem] font-bold tracking-[-0.02em]">Schemax <span className="text-teal-300">Schematics</span></b>
                 <span className="relative h-1.5 w-[220px] overflow-hidden rounded-full bg-white/15">
                   <i className="dl-load absolute inset-y-0 left-0 rounded-full bg-teal-400" />
@@ -140,7 +140,7 @@ export function Download() {
             {/* Download panel, laid out at full stage size */}
             <div ref={panel} className="absolute inset-0 grid place-items-center overflow-hidden px-5 py-6 text-center">
               <div className="grid w-full max-w-[880px] justify-items-center">
-                <img src="/images/logo-light.png" alt="" width={64} height={64} className="mb-4 h-12 w-12 sm:mb-5 sm:h-16 sm:w-16 [@media(max-height:520px)]:hidden" />
+                <img src={asset("/images/logo-light.png")} alt="" width={64} height={64} className="mb-4 h-12 w-12 sm:mb-5 sm:h-16 sm:w-16 [@media(max-height:520px)]:hidden" />
                 <h2 className={`${title} mb-4 text-[clamp(2.3rem,min(8.5vw,9vh),6.4rem)]`}>Schemax Desktop App.</h2>
                 <p className="mb-6 max-w-[560px] text-[1rem] font-light text-teal-100 sm:text-[1.1rem] [@media(max-height:620px)]:hidden">
                   Schematics and boardviews from one cloud library, side by side in one Windows app.
