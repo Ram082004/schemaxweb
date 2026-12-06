@@ -4,7 +4,7 @@ export default {
   slug: "schematic-to-board-cross-search",
   lang: "en",
   title: "From schematic to board in one search: cross-search in practice",
-  seoTitle: "Schematic to board in one search: cross-search guide",
+  seoTitle: "Schematic to board in one search: cross-search",
   description:
     "Open a schematic and its boardview side by side in Schemax, double-click a net or part to find it in the other view, and fix searches that come back empty.",
   cluster: "diagnose",

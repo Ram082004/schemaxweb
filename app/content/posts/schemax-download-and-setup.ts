@@ -3,8 +3,8 @@ import type { Post } from "../types";
 export default {
   slug: "schemax-download-and-setup",
   lang: "en",
-  title: "Schemax download and setup: system requirements, account in the app, UPI payment",
-  seoTitle: "Schemax download and setup: requirements, account, UPI",
+  title: "Schemax download and setup: requirements, account and UPI payment",
+  seoTitle: "Schemax download and setup: requirements and UPI",
   description:
     "Set up Schemax on Windows 10 or 11: check the system requirements and SHA256, create your account inside the app, pay by UPI or card, and use HWID Reset.",
   cluster: "use",

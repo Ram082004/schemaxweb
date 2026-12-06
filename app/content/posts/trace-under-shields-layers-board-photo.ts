@@ -4,7 +4,7 @@ export default {
   slug: "trace-under-shields-layers-board-photo",
   lang: "en",
   title: "Tracing under shields with layers and the board photo overlay",
-  seoTitle: "Trace under shields with layers and the board photo",
+  seoTitle: "Trace under shields with layers and board photos",
   description:
     "Plan work under a phone board shield: find the hidden parts in the boardview, follow the copper layer by layer and match it to the real board with the photo.",
   cluster: "diagnose",

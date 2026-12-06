@@ -4,7 +4,7 @@ export default {
   slug: "mobile-phone-boardview-explained",
   lang: "en",
   title: "Mobile phone boardview explained: pads, nets, airwires and layers",
-  seoTitle: "Mobile phone boardview explained: pads, nets, layers",
+  seoTitle: "Phone boardview explained: pads, nets and layers",
   description:
     "What a mobile phone boardview shows: part outlines, pads, nets, airwires, layers and diode readings, and how to use each one when you trace a fault on a board.",
   cluster: "read",

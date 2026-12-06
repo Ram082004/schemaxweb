@@ -1,0 +1,11 @@
+# Schemax admin: no folder listing, never indexed by search engines.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# Optional extra lock: let only your own internet connection open the admin.
+# Find your IP at https://www.google.com/search?q=my+ip, then remove the # below.
+# Require ip 203.0.113.5

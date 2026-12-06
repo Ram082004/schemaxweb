@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Schemax code map: what every file does</title>
+<style>
+:root{--bg:#0b1016;--bg2:#111822;--card:#141d29;--line:#223042;--ink:#e6edf5;--muted:#93a3b8;--soft:#1a2533;--accent:#2fd3a6;--accent2:#4aa8ff;
+--browser:#4aa8ff;--server:#f29b4b;--build:#b48cff;--config:#e7c65a;--content:#8fa1b8;--local-tool:#2fd3a6;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#f4f7fb;--bg2:#eaf0f7;--card:#fff;--line:#d9e2ec;--ink:#132031;--muted:#5a6b80;--soft:#eef3f9;--accent:#0f9f7b;--accent2:#1f6fd1;
+--browser:#1f6fd1;--server:#c4651a;--build:#7b4fd6;--config:#a8870f;--content:#5d6f86;--local-tool:#0f9f7b;color-scheme:light}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code{font:12.5px/1.4 ui-monospace,"Cascadia Code",Consolas,monospace}
+a{color:var(--accent2)}
+.hero{background:radial-gradient(1200px 400px at 10% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent),radial-gradient(900px 400px at 100% 0,color-mix(in srgb,var(--accent2) 18%,transparent),transparent),var(--bg2);border-bottom:1px solid var(--line);padding:44px 24px 30px}
+.wrap{max-width:1240px;margin:0 auto}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0 10px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:760px;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--muted);font-size:13px}
+.flow{margin-top:26px;display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.flow h2{width:100%;font-size:14px;margin:0 0 6px;color:var(--muted);font-weight:600}
+.step{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:2px;transition:border-color .15s,transform .15s}
+.step:hover{border-color:var(--accent);transform:translateY(-2px)}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#04130e;font-size:12px;font-weight:800;display:grid;place-items:center}
+.step code{color:var(--muted);font-size:11.5px;word-break:break-all}.step small{color:var(--muted)}
+.arrow{align-self:center;color:var(--accent);font-weight:800}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 24px}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:inherit;padding:9px 0;outline:none}
+.search:focus-within{border-color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{font:inherit;font-size:13px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 11px;display:flex;align-items:center;gap:6px}
+.legend button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.legend button[aria-pressed=false]{opacity:.45}
+.legend button small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:28px;padding:26px 24px 60px}
+nav.toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+nav.toc a:hover{background:var(--soft);color:var(--ink)}nav.toc a small{opacity:.7}
+.group{margin-bottom:34px}.group[hidden]{display:none}
+.g-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.g-ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04130e;font-size:18px;font-weight:800;flex:none}
+.g-head h2{margin:0;font-size:19px}.g-head h2 small{color:var(--muted);font-weight:500;font-size:13px;margin-left:4px}
+.g-head p{margin:0;color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px}
+main{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--c,var(--line));transition:border-color .15s,box-shadow .2s}
+.card:target{box-shadow:0 0 0 2px var(--accent)}
+.card[hidden]{display:none}
+.card header{display:flex;align-items:center;gap:8px;min-width:0}
+.path{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.path .dir{color:var(--muted)}
+.run{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.run-browser,[data-runs="browser"],.legend [data-run="browser"]{--c:var(--browser)}
+.run-server,[data-runs="server"],.legend [data-run="server"]{--c:var(--server)}
+.run-build,[data-runs="build"],.legend [data-run="build"]{--c:var(--build)}
+.run-config,[data-runs="config"],.legend [data-run="config"]{--c:var(--config)}
+.run-content,[data-runs="content"],.legend [data-run="content"]{--c:var(--content)}
+.run-local-tool,[data-runs="local-tool"],.legend [data-run="local-tool"]{--c:var(--local-tool)}
+.card h3{margin:2px 0 0;font-size:16px}
+.purpose{margin:0;color:var(--muted);font-size:14px}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ ";}details[open] summary::before{content:"▾ "}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}details li{margin:2px 0}
+.card footer{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:4px}
+.rel{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.rel b{color:var(--muted);font-weight:600;margin-right:2px}
+.rel a,.rel span{word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:var(--soft);border-radius:6px;padding:1px 6px;text-decoration:none;color:var(--ink)}
+.rel a:hover{background:var(--accent);color:#04130e}
+.empty{display:none;color:var(--muted);text-align:center;padding:40px}
+.foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:18px 24px}
+@media (max-width:900px){.layout{grid-template-columns:1fr;padding:20px 16px 50px}.hero{padding:30px 16px 24px}.bar .wrap{padding:10px 16px}.step{flex-basis:140px}nav.toc{position:static;flex-direction:row;flex-wrap:wrap}.arrow{display:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Schemax website · code map</div>
+  <h1>What every code file does</h1>
+  <p class="lead">The website (React Router, pre-rendered), the blog API (PHP) and the private blog admin (PHP + TipTap editor). Click a file name under <b>Uses</b> / <b>Used by</b> to jump to it; open <b>Details</b> for the important points.</p>
+  <div class="stats">
+    <div class="stat"><b>114</b><span>files explained</span></div>
+    <div class="stat"><b>12</b><span>groups</span></div>
+    <div class="stat"><b>16</b><span>website pages</span></div>
+    <div class="stat"><b>28</b><span>admin files</span></div>
+  </div>
+  <div class="flow"><h2>How an admin post reaches the website</h2><a class="step" href="#f-admin-post-php"><span class="n">1</span><b>Write</b><code>admin/post.php</code><small>Blog studio + TipTap editor</small></a><span class="arrow" aria-hidden="true">→</span><a class="step" href="#f-admin-inc-posts-php"><span class="n">2</span><b>Save</b><code>admin/inc/posts.php</code><small>Cleaned by inc/html.php</small></a><span class="arrow" aria-hidden="true">→</span><a class="step" href="#f-api-schema-sql"><span class="n">3</span><b>Store</b><code>api/schema.sql</code><small>MySQL table blog_posts</small></a><span class="arrow" aria-hidden="true">→</span><a class="step" href="#f-api-index-php"><span class="n">4</span><b>Serve</b><code>api/index.php</code><small>GET /api/posts?full=1</small></a><span class="arrow" aria-hidden="true">→</span><a class="step" href="#f-scripts-pull-posts-mjs"><span class="n">5</span><b>Pull</b><code>scripts/pull-posts.mjs</code><small>Saves db-posts.json</small></a><span class="arrow" aria-hidden="true">→</span><a class="step" href="#f-react-router-config-ts"><span class="n">6</span><b>Build</b><code>react-router.config.ts</code><small>Pre-renders every page</small></a><span class="arrow" aria-hidden="true">→</span><a class="step" href="#f-htaccess"><span class="n">7</span><b>Upload</b><code>.htaccess</code><small>build/client → Hostinger</small></a></div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search files, e.g. editor, 2FA, sitemap, cover…" autocomplete="off"></label>
+  <div class="legend" role="group" aria-label="Where the file runs">
+    <button type="button" data-run="browser" aria-pressed="true" title="Runs in the visitor's or admin's browser">Browser <small>48</small></button><button type="button" data-run="server" aria-pressed="true" title="Runs on Hostinger (PHP / Apache)">Server <small>25</small></button><button type="button" data-run="build" aria-pressed="true" title="Used while npm run build makes the static site">Build <small>9</small></button><button type="button" data-run="config" aria-pressed="true" title="Settings and schema files">Config <small>8</small></button><button type="button" data-run="content" aria-pressed="true" title="Text, guides and documents">Content <small>20</small></button><button type="button" data-run="local-tool" aria-pressed="true" title="Run on your own computer only">Local tool <small>3</small></button>
+  </div>
+</div></div>
+<div class="wrap layout">
+  <nav class="toc" aria-label="Groups"><a href="#g-setup">Project setup <small>9</small></a><a href="#g-hosting">Server &amp; hosting <small>4</small></a><a href="#g-pages">Website pages <small>16</small></a><a href="#g-components">Website components <small>23</small></a><a href="#g-style">Styles &amp; helpers <small>5</small></a><a href="#g-content">Blog content (build) <small>8</small></a><a href="#g-guides">Written guides <small>14</small></a><a href="#g-api">Blog API <small>2</small></a><a href="#g-admin">Admin pages <small>15</small></a><a href="#g-engine">Admin engine <small>8</small></a><a href="#g-adminui">Admin design &amp; editor <small>5</small></a><a href="#g-scripts">Build &amp; local scripts <small>5</small></a></nav>
+  <main>
+<section class="group" id="g-setup" data-group>
+  <div class="g-head"><span class="g-ico">⚙</span><div><h2>Project setup <small>9</small></h2><p>Tooling, TypeScript and build settings, guides.</p></div></div>
+  <div class="grid"><article class="card" id="f-package-json" data-runs="config" data-q="package.json project package manifest lists the npm scripts and libraries the site needs. it defines how to run the dev server, the local php admin server, the build and the type check. build: pulls admin posts, runs react-router build, then writes the sitemap build:local uses local posts; posts:pull --strict only pulls posts admin script starts the local php server through scripts/php-server.mjs uses react 19, react router 8, gsap, tailwind 4 and vite 8">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir"></span>package.json</code></header>
+  <h3>Project package manifest</h3>
+  <p class="purpose">Lists the npm scripts and libraries the site needs. It defines how to run the dev server, the local PHP admin server, the build and the type check.</p>
+  <details><summary>Details</summary><ul><li>build: pulls admin posts, runs react-router build, then writes the sitemap</li><li>build:local uses local posts; posts:pull --strict only pulls posts</li><li>admin script starts the local PHP server through scripts/php-server.mjs</li><li>Uses React 19, React Router 8, GSAP, Tailwind 4 and Vite 8</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-scripts-pull-posts-mjs">scripts/pull-posts.mjs</a><a href="#f-scripts-sitemap-mjs">scripts/sitemap.mjs</a><a href="#f-scripts-php-server-mjs">scripts/php-server.mjs</a><a href="#f-react-router-config-ts">react-router.config.ts</a><a href="#f-vite-config-ts">vite.config.ts</a></div><div class="rel"><b>Used by</b><a href="#f-tsconfig-json">tsconfig.json</a><a href="#f-github-workflows-pages-yml">.github/workflows/pages.yml</a></div></footer>
+</article>
+<article class="card" id="f-vite-config-ts" data-runs="config" data-q="vite.config.ts vite build settings sets up vite with the tailwind and react router plugins and the base url. in development it forwards /api calls to the local php server. base comes from base_path env, default &quot;/&quot; (github pages uses /web-tool/) dev proxy sends /api/* to http://localhost:8000 tsconfigpaths enabled so ~/ imports resolve to app/ npm run dev forwards /api and /uploads to the local php server">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir"></span>vite.config.ts</code></header>
+  <h3>Vite build settings</h3>
+  <p class="purpose">Sets up Vite with the Tailwind and React Router plugins and the base URL. In development it forwards /api calls to the local PHP server.</p>
+  <details><summary>Details</summary><ul><li>base comes from BASE_PATH env, default &quot;/&quot; (GitHub Pages uses /web-tool/)</li><li>Dev proxy sends /api/* to http://localhost:8000</li><li>tsconfigPaths enabled so ~/ imports resolve to app/</li><li>npm run dev forwards /api and /uploads to the local PHP server</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-tsconfig-json">tsconfig.json</a><a href="#f-github-workflows-pages-yml">.github/workflows/pages.yml</a></div><div class="rel"><b>Used by</b><a href="#f-package-json">package.json</a><a href="#f-react-router-config-ts">react-router.config.ts</a><a href="#f-github-workflows-pages-yml">.github/workflows/pages.yml</a></div></footer>
+</article>
+<article class="card" id="f-react-router-config-ts" data-runs="build" data-q="react-router.config.ts pre-render page list tells react router to build a static site with no server, and lists every page url to pre-render into html files, including all blog posts. ssr: false; each path becomes path/index.html in build/client guide posts read from app/content/posts/*.ts; builds skip guides whose date is still future admin (database) posts added via dbpostpaths(); blog paths rendered with and without trailing slash basename follows base_path like vite.config.ts">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir"></span>react-router.config.ts</code></header>
+  <h3>Pre-render page list</h3>
+  <p class="purpose">Tells React Router to build a static site with no server, and lists every page URL to pre-render into HTML files, including all blog posts.</p>
+  <details><summary>Details</summary><ul><li>ssr: false; each path becomes path/index.html in build/client</li><li>Guide posts read from app/content/posts/*.ts; builds skip guides whose date is still future</li><li>Admin (database) posts added via dbPostPaths(); blog paths rendered with and without trailing slash</li><li>basename follows BASE_PATH like vite.config.ts</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-schedule-ts">app/content/schedule.ts</a><a href="#f-app-content-db-posts-server-ts">app/content/db-posts.server.ts</a><span>app/content/posts</span><a href="#f-vite-config-ts">vite.config.ts</a></div><div class="rel"><b>Used by</b><a href="#f-package-json">package.json</a><a href="#f-github-workflows-pages-yml">.github/workflows/pages.yml</a><a href="#f-app-content-schedule-ts">app/content/schedule.ts</a></div></footer>
+</article>
+<article class="card" id="f-tsconfig-json" data-runs="config" data-q="tsconfig.json typescript settings configures the typescript checker for the app. it only checks types and does not output files. path alias ~/* maps to ./app/* strict mode, es2022 target, bundler module resolution, react-jsx includes generated route types from .react-router/types noemit: true; used by npm run typecheck">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir"></span>tsconfig.json</code></header>
+  <h3>TypeScript settings</h3>
+  <p class="purpose">Configures the TypeScript checker for the app. It only checks types and does not output files.</p>
+  <details><summary>Details</summary><ul><li>Path alias ~/* maps to ./app/*</li><li>Strict mode, ES2022 target, bundler module resolution, react-jsx</li><li>Includes generated route types from .react-router/types</li><li>noEmit: true; used by npm run typecheck</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-package-json">package.json</a></div><div class="rel"><b>Used by</b><a href="#f-vite-config-ts">vite.config.ts</a></div></footer>
+</article>
+<article class="card" id="f-gitignore" data-runs="config" data-q=".gitignore git ignore list lists files git should not track, such as installed packages, build output, the real config file and local blog data. ignores node_modules, build, .react-router and .env ignores config.php so database settings are never committed ignores app/content/db-posts.json (pulled at build) and /uploads/ blog-stats/ (view and like counts of the guide files)">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir"></span>.gitignore</code></header>
+  <h3>Git ignore list</h3>
+  <p class="purpose">Lists files Git should not track, such as installed packages, build output, the real config file and local blog data.</p>
+  <details><summary>Details</summary><ul><li>Ignores node_modules, build, .react-router and .env</li><li>Ignores config.php so database settings are never committed</li><li>Ignores app/content/db-posts.json (pulled at build) and /uploads/</li><li>blog-stats/ (view and like counts of the guide files)</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-config-sample-php">config.sample.php</a><a href="#f-scripts-pull-posts-mjs">scripts/pull-posts.mjs</a></div><div class="rel"><b>Used by</b><a href="#f-config-sample-php">config.sample.php</a></div></footer>
+</article>
+<article class="card" id="f-dockerignore" data-runs="config" data-q=".dockerignore docker ignore list lists folders and files to leave out when a docker image is built from this project. excludes .react-router, build, node_modules and readme.md no dockerfile is part of the hostinger deploy; this is a leftover template file">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir"></span>.dockerignore</code></header>
+  <h3>Docker ignore list</h3>
+  <p class="purpose">Lists folders and files to leave out when a Docker image is built from this project.</p>
+  <details><summary>Details</summary><ul><li>Excludes .react-router, build, node_modules and README.md</li><li>No Dockerfile is part of the Hostinger deploy; this is a leftover template file</li></ul></details>
+  
+</article>
+<article class="card" id="f-github-workflows-pages-yml" data-runs="config" data-q=".github/workflows/pages.yml github pages preview workflow github actions job that builds the site and publishes a client preview copy to github pages under the repository sub-folder. runs on push to main, daily at 00:05 india time, and by hand builds with base_path=/&lt;repo&gt;/ and vite_noindex=1 so google skips it moves build/client/&lt;repo&gt;/ up and copies 404/index.html to 404.html php api does not run on pages; only static pages are previewed">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir">.github/workflows/</span>pages.yml</code></header>
+  <h3>GitHub Pages preview workflow</h3>
+  <p class="purpose">GitHub Actions job that builds the site and publishes a client preview copy to GitHub Pages under the repository sub-folder.</p>
+  <details><summary>Details</summary><ul><li>Runs on push to main, daily at 00:05 India time, and by hand</li><li>Builds with BASE_PATH=/&lt;repo&gt;/ and VITE_NOINDEX=1 so Google skips it</li><li>Moves build/client/&lt;repo&gt;/ up and copies 404/index.html to 404.html</li><li>PHP API does not run on Pages; only static pages are previewed</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-package-json">package.json</a><a href="#f-vite-config-ts">vite.config.ts</a><a href="#f-react-router-config-ts">react-router.config.ts</a></div><div class="rel"><b>Used by</b><a href="#f-vite-config-ts">vite.config.ts</a></div></footer>
+</article>
+<article class="card" id="f-readme-md" data-runs="content" data-q="readme.md project guide how to run, build and upload the website and the admin, and how local testing with mamp works. commands table, folders, blog posts, hostinger first-time setup and upload steps">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir"></span>README.md</code></header>
+  <h3>Project guide</h3>
+  <p class="purpose">How to run, build and upload the website and the admin, and how local testing with MAMP works.</p>
+  <details><summary>Details</summary><ul><li>Commands table, folders, blog posts, Hostinger first-time setup and upload steps</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-readme-md">admin/README.md</a></div></footer>
+</article>
+<article class="card" id="f-codefile-html" data-runs="content" data-q="codefile.html this code map the page you are reading: every code file of the project and what it does, grouped and searchable. local file only; do not upload it">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir"></span>codefile.html</code></header>
+  <h3>This code map</h3>
+  <p class="purpose">The page you are reading: every code file of the project and what it does, grouped and searchable.</p>
+  <details><summary>Details</summary><ul><li>Local file only; do not upload it</li></ul></details>
+  
+</article></div>
+</section>
+<section class="group" id="g-hosting" data-group>
+  <div class="g-head"><span class="g-ico">☁</span><div><h2>Server &amp; hosting <small>4</small></h2><p>Apache rules, server settings and public files.</p></div></div>
+  <div class="grid"><article class="card" id="f-htaccess" data-runs="server" data-q=".htaccess apache server rules apache rules for hostinger: forces https and non-www, sends /api requests to the php api, blocks private files, and sets the 404 page, caching and compression. rewrites api/* to api/index.php; the admin/ folder is served directly denies config.php, config.sample.php and .sql/.md/.log/.bak/.ini files errordocument 404 points to the pre-rendered /404/index.html long cache for js/css/webp; gzip for text, json and svg a /blog/&lt;slug&gt;/ address with no built page goes to __spa-fallback.html, which loads the post from the api admin-settings.json (n8n settings) is never served">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir"></span>.htaccess</code></header>
+  <h3>Apache server rules</h3>
+  <p class="purpose">Apache rules for Hostinger: forces HTTPS and non-www, sends /api requests to the PHP API, blocks private files, and sets the 404 page, caching and compression.</p>
+  <details><summary>Details</summary><ul><li>Rewrites api/* to api/index.php; the admin/ folder is served directly</li><li>Denies config.php, config.sample.php and .sql/.md/.log/.bak/.ini files</li><li>ErrorDocument 404 points to the pre-rendered /404/index.html</li><li>Long cache for JS/CSS/webp; gzip for text, JSON and SVG</li><li>A /blog/&lt;slug&gt;/ address with no built page goes to __spa-fallback.html, which loads the post from the API</li><li>admin-settings.json (n8n settings) is never served</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-api-index-php">api/index.php</a><a href="#f-config-sample-php">config.sample.php</a></div><div class="rel"><b>Used by</b><a href="#f-config-sample-php">config.sample.php</a></div></footer>
+</article>
+<article class="card" id="f-config-sample-php" data-runs="server" data-q="config.sample.php sample server settings template for config.php, which holds database login and secret keys used by the php blog api and admin. copy it, fill it in, and place it outside public_html. returns a php array: database host/name/user/password, app_key, setup_key app_key encrypts authenticator (2fa) keys; must never change once set setup_key allows creating the first admin at /admin/setup.php; remove afterwards optional: require_2fa, upload_max_mb, data_dir; never commit the real config.php">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir"></span>config.sample.php</code></header>
+  <h3>Sample server settings</h3>
+  <p class="purpose">Template for config.php, which holds database login and secret keys used by the PHP blog API and admin. Copy it, fill it in, and place it outside public_html.</p>
+  <details><summary>Details</summary><ul><li>Returns a PHP array: database host/name/user/password, app_key, setup_key</li><li>app_key encrypts authenticator (2FA) keys; must never change once set</li><li>setup_key allows creating the first admin at /admin/setup.php; remove afterwards</li><li>Optional: require_2fa, upload_max_mb, data_dir; never commit the real config.php</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-htaccess">.htaccess</a><a href="#f-gitignore">.gitignore</a></div><div class="rel"><b>Used by</b><a href="#f-htaccess">.htaccess</a><a href="#f-gitignore">.gitignore</a><a href="#f-api-index-php">api/index.php</a><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a></div></footer>
+</article>
+<article class="card" id="f-public-robots-txt" data-runs="content" data-q="public/robots.txt search engine rules tells search engine crawlers they may index the site except the api and thank-you paths, and where the sitemap is. disallows /api/ and /thank-you/ points to the sitemap.xml on the live domain copied as-is into the build output">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">public/</span>robots.txt</code></header>
+  <h3>Search engine rules</h3>
+  <p class="purpose">Tells search engine crawlers they may index the site except the API and thank-you paths, and where the sitemap is.</p>
+  <details><summary>Details</summary><ul><li>Disallows /api/ and /thank-you/</li><li>Points to the sitemap.xml on the live domain</li><li>Copied as-is into the build output</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-scripts-sitemap-mjs">scripts/sitemap.mjs</a></div></footer>
+</article>
+<article class="card" id="f-public-favicon-svg" data-runs="content" data-q="public/favicon.svg svg favicon small square teal icon with a dark letter s, used as the browser tab icon for the blog admin pages. 64x64 rounded square with teal gradient and bold &quot;s&quot; referenced by admin/inc/layout.php; the public site uses favicon.png instead">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">public/</span>favicon.svg</code></header>
+  <h3>SVG favicon</h3>
+  <p class="purpose">Small square teal icon with a dark letter S, used as the browser tab icon for the blog admin pages.</p>
+  <details><summary>Details</summary><ul><li>64x64 rounded square with teal gradient and bold &quot;S&quot;</li><li>Referenced by admin/inc/layout.php; the public site uses favicon.png instead</li></ul></details>
+  
+</article></div>
+</section>
+<section class="group" id="g-pages" data-group>
+  <div class="g-head"><span class="g-ico">▤</span><div><h2>Website pages <small>16</small></h2><p>Every page of schemaxsolutions.com.</p></div></div>
+  <div class="grid"><article class="card" id="f-app-root-tsx" data-runs="browser" data-q="app/root.tsx root html document builds the outer html page shared by every page: head tags, fonts, icons, theme script, organization structured data and the fallback error screen. sets html lang to &quot;hi&quot; for paths under /hi/, else &quot;en&quot; runs themebootscript before paint to set light/dark; adds noindex when vite_noindex=1 instantpagescroll makes page-change scrolls jump instantly instead of smooth-gliding errorboundary shows 404 or error message, with stack trace only in dev error pages (404) carry noindex">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/</span>root.tsx</code></header>
+  <h3>Root HTML document</h3>
+  <p class="purpose">Builds the outer HTML page shared by every page: head tags, fonts, icons, theme script, organization structured data and the fallback error screen.</p>
+  <details><summary>Details</summary><ul><li>Sets html lang to &quot;hi&quot; for paths under /hi/, else &quot;en&quot;</li><li>Runs themeBootScript before paint to set light/dark; adds noindex when VITE_NOINDEX=1</li><li>InstantPageScroll makes page-change scrolls jump instantly instead of smooth-gliding</li><li>ErrorBoundary shows 404 or error message, with stack trace only in dev</li><li>Error pages (404) carry noindex</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-lib-theme-ts">app/lib/theme.ts</a><a href="#f-app-app-css">app/app.css</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-ts" data-runs="browser" data-q="app/routes.ts route table maps each url of the website to its page component, all wrapped in the shared site layout. all routes sit inside routes/_layout.tsx blog posts use :lang?/blog/:slug so hindi guides live at /hi/blog/&lt;slug&gt; catch-all &quot;*&quot; route goes to routes/not-found.tsx">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/</span>routes.ts</code></header>
+  <h3>Route table</h3>
+  <p class="purpose">Maps each URL of the website to its page component, all wrapped in the shared site layout.</p>
+  <details><summary>Details</summary><ul><li>All routes sit inside routes/_layout.tsx</li><li>Blog posts use :lang?/blog/:slug so Hindi guides live at /hi/blog/&lt;slug&gt;</li><li>Catch-all &quot;*&quot; route goes to routes/not-found.tsx</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-routes-layout-tsx">app/routes/_layout.tsx</a><a href="#f-app-routes-home-tsx">app/routes/home.tsx</a><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-routes-not-found-tsx">app/routes/not-found.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-layout-tsx" data-runs="browser" data-q="app/routes/_layout.tsx shared site layout wraps every page with the header, footer, a skip-to-content link, the download toast and the floating theme toggle button. page content renders inside &lt;main id=&quot;main&quot;&gt; via outlet skip link is screen-reader only until focused renders toast from downloadlink and themefab from themetoggle">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>_layout.tsx</code></header>
+  <h3>Shared site layout</h3>
+  <p class="purpose">Wraps every page with the header, footer, a skip-to-content link, the download toast and the floating theme toggle button.</p>
+  <details><summary>Details</summary><ul><li>Page content renders inside &lt;main id=&quot;main&quot;&gt; via Outlet</li><li>Skip link is screen-reader only until focused</li><li>Renders Toast from DownloadLink and ThemeFab from ThemeToggle</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-header-tsx">app/components/Header.tsx</a><a href="#f-app-components-footer-tsx">app/components/Footer.tsx</a><a href="#f-app-components-downloadlink-tsx">app/components/DownloadLink.tsx</a><a href="#f-app-components-themetoggle-tsx">app/components/ThemeToggle.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-ts">app/routes.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-home-tsx" data-runs="browser" data-q="app/routes/home.tsx home page builds the home page at / by stacking the main site sections: hero, about cards, features, process, pricing, download, account info and an faq list. default export home renders sections in the same order as an earlier sample.html mock-up. meta() uses seo() with path &quot;/&quot; and website json-ld linked to the organisation id. no loader; all content comes from section components. faq section has id=&quot;faq&quot; so header links can jump to it.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>home.tsx</code></header>
+  <h3>Home page</h3>
+  <p class="purpose">Builds the home page at / by stacking the main site sections: hero, about cards, features, process, pricing, download, account info and an FAQ list.</p>
+  <details><summary>Details</summary><ul><li>Default export Home renders sections in the same order as an earlier sample.html mock-up.</li><li>meta() uses seo() with path &quot;/&quot; and WebSite JSON-LD linked to the organisation id.</li><li>No loader; all content comes from section components.</li><li>FAQ section has id=&quot;faq&quot; so header links can jump to it.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-sections-hero-tsx">app/components/sections/Hero.tsx</a><a href="#f-app-components-sections-pricing-tsx">app/components/sections/Pricing.tsx</a><a href="#f-app-components-sections-faqlist-tsx">app/components/sections/FaqList.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-ts">app/routes.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-about-tsx" data-runs="browser" data-q="app/routes/about.tsx about us page renders the /about page: a page header, the about cards, the process blocks shown as a slider, and the account information section. uses pagehead with joined flag so the header merges into the cards below. aboutcards is shown without its own heading (head={false}). process is rendered with the slide prop. meta() sets title &quot;about us&quot; and path /about.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>about.tsx</code></header>
+  <h3>About us page</h3>
+  <p class="purpose">Renders the /about page: a page header, the about cards, the process blocks shown as a slider, and the account information section.</p>
+  <details><summary>Details</summary><ul><li>Uses PageHead with joined flag so the header merges into the cards below.</li><li>AboutCards is shown without its own heading (head={false}).</li><li>Process is rendered with the slide prop.</li><li>meta() sets title &quot;About us&quot; and path /about.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a><a href="#f-app-components-sections-aboutcards-tsx">app/components/sections/AboutCards.tsx</a><a href="#f-app-components-sections-blocks-tsx">app/components/sections/Blocks.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-blog-tsx" data-runs="browser" data-q="app/routes/blog.tsx blog list page shows the /blog index: all live guides with topic filter chips, a hindi filter, a search box, and a spotlight, &quot;start here&quot; and latest-guides layout. loader() runs at build time and maps posts to cards, so the list is in the pre-rendered html. filter chips: guide topics in cluster_order, then admin categories, then hindi; empty topics are hidden. design21 layout: newest post as spotlight, 2-3 pillar covers if enough posts, rest as mini cards. meta() adds blog json-ld listing every post with its language. after the page opens, the admin's posts are refreshed from the api: new ones are added, changed ones updated, unpublished ones removed. heading 'learn to find faults and fix boards faster.', search posts… top: the spotlight carousel; below: start here covers and all posts, with views and likes">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>blog.tsx</code></header>
+  <h3>Blog list page</h3>
+  <p class="purpose">Shows the /blog index: all live guides with topic filter chips, a Hindi filter, a search box, and a spotlight, &quot;Start here&quot; and latest-guides layout.</p>
+  <details><summary>Details</summary><ul><li>loader() runs at build time and maps POSTS to cards, so the list is in the pre-rendered HTML.</li><li>Filter chips: guide topics in CLUSTER_ORDER, then admin categories, then Hindi; empty topics are hidden.</li><li>Design21 layout: newest post as spotlight, 2-3 pillar covers if enough posts, rest as mini cards.</li><li>meta() adds Blog JSON-LD listing every post with its language.</li><li>After the page opens, the admin's posts are refreshed from the API: new ones are added, changed ones updated, unpublished ones removed.</li><li>Heading 'Learn to find faults and fix boards faster.', Search posts…</li><li>Top: the Spotlight carousel; below: Start here covers and All posts, with views and likes</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a><a href="#f-app-components-blog-spotlight-tsx">app/components/blog/Spotlight.tsx</a><a href="#f-app-content-stats-ts">app/content/stats.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-ts">app/routes.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-blog-post-tsx" data-runs="browser" data-q="app/routes/blog-post.tsx single blog post page renders one guide at /blog/&lt;slug&gt;/ (english) or /hi/blog/&lt;slug&gt;/ (hindi) with header, table of contents, body, faq, mistakes, video, sources and next/previous links. loader() 404s for unknown language or slug; finds the language twin, newer/older posts and related posts. body is either admin html (post.html, cleaned on save) or ts sections rendered with blocks/inline. meta() emits blogposting, breadcrumblist and optional videoobject json-ld plus hreflang alternates. includes a scroll-tracking active toc (useactive) and a top reading-progress bar; labels exist in english and hindi. clientloader: a post published after the last build (no built page) is loaded from the api; a built admin post is refreshed if it was changed since. counts the reader's view; shows views in the header and a like (heart) button in the header and at the end new 'short answer' card; guide sections use the same .post-html look as admin posts header: '← blog' is a capsule button next to the topic; on phones the header is compact (smaller title, two-line intro, low cover) 'try it in schemax' box: plans and download only (no whatsapp button)">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>blog-post.tsx</code></header>
+  <h3>Single blog post page</h3>
+  <p class="purpose">Renders one guide at /blog/&lt;slug&gt;/ (English) or /hi/blog/&lt;slug&gt;/ (Hindi) with header, table of contents, body, FAQ, mistakes, video, sources and next/previous links.</p>
+  <details><summary>Details</summary><ul><li>loader() 404s for unknown language or slug; finds the language twin, newer/older posts and related posts.</li><li>Body is either admin HTML (post.html, cleaned on save) or TS sections rendered with Blocks/Inline.</li><li>meta() emits BlogPosting, BreadcrumbList and optional VideoObject JSON-LD plus hreflang alternates.</li><li>Includes a scroll-tracking active TOC (useActive) and a top reading-progress bar; labels exist in English and Hindi.</li><li>clientLoader: a post published after the last build (no built page) is loaded from the API; a built admin post is refreshed if it was changed since.</li><li>Counts the reader's view; shows views in the header and a like (heart) button in the header and at the end</li><li>New 'short answer' card; guide sections use the same .post-html look as admin posts</li><li>Header: '← Blog' is a capsule button next to the topic; on phones the header is compact (smaller title, two-line intro, low cover)</li><li>'Try it in Schemax' box: plans and Download only (no WhatsApp button)</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-app-content-og-server-ts">app/content/og.server.ts</a><a href="#f-app-components-blog-rich-tsx">app/components/blog/Rich.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a><a href="#f-app-content-stats-ts">app/content/stats.ts</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-ts">app/routes.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-contact-tsx" data-runs="browser" data-q="app/routes/contact.tsx contact page renders the /contact page with clickable cards for whatsapp and youtube, followed by the account information section. channels array holds the two contact cards; links and labels come from site. whatsapp is for plans, activation keys and hwid resets; youtube for tutorials. no contact form; links open in a new tab.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>contact.tsx</code></header>
+  <h3>Contact page</h3>
+  <p class="purpose">Renders the /contact page with clickable cards for WhatsApp and YouTube, followed by the account information section.</p>
+  <details><summary>Details</summary><ul><li>CHANNELS array holds the two contact cards; links and labels come from SITE.</li><li>WhatsApp is for plans, activation keys and HWID resets; YouTube for tutorials.</li><li>No contact form; links open in a new tab.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-delivery-policy-tsx" data-runs="browser" data-q="app/routes/delivery-policy.tsx shipping and delivery policy renders /delivery-policy, explaining that plans are digital, when a plan starts, receipts, and what to do if a paid plan is not active. content is a sections array passed to the shared legalpage layout with an at-a-glance summary. covers online payment, activation keys, queued plans and trials. reachus builds prefilled whatsapp/email contact links; updated date is hard-coded.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>delivery-policy.tsx</code></header>
+  <h3>Shipping and delivery policy</h3>
+  <p class="purpose">Renders /delivery-policy, explaining that plans are digital, when a plan starts, receipts, and what to do if a paid plan is not active.</p>
+  <details><summary>Details</summary><ul><li>Content is a sections array passed to the shared LegalPage layout with an at-a-glance summary.</li><li>Covers online payment, activation keys, queued plans and trials.</li><li>ReachUs builds prefilled WhatsApp/email contact links; updated date is hard-coded.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-download-tsx" data-runs="browser" data-q="app/routes/download.tsx download page renders /download with the windows installer button, version and sha256 details, install steps, system requirements table and account section. loader() links to the schemax-download-and-setup guide only if that post is live. version, release date, size and sha256 come from site; missing values show a placeholder text. sha component shows the checksum with a copy-to-clipboard button. requirements table is hard-coded from the app's requirements.txt.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>download.tsx</code></header>
+  <h3>Download page</h3>
+  <p class="purpose">Renders /download with the Windows installer button, version and SHA256 details, install steps, system requirements table and account section.</p>
+  <details><summary>Details</summary><ul><li>loader() links to the schemax-download-and-setup guide only if that post is live.</li><li>Version, release date, size and SHA256 come from SITE; missing values show a placeholder text.</li><li>Sha component shows the checksum with a Copy-to-clipboard button.</li><li>Requirements table is hard-coded from the app's REQUIREMENTS.txt.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-downloadlink-tsx">app/components/DownloadLink.tsx</a><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-faq-tsx" data-runs="browser" data-q="app/routes/faq.tsx faq page renders the /faq page with the shared faq list, a whatsapp link for further help, and the account section. injects faqpage json-ld from faqjsonld in a script tag. faq items come from faqlist, shared with home and pricing pages. meta() sets title &quot;faq&quot; and path /faq.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>faq.tsx</code></header>
+  <h3>FAQ page</h3>
+  <p class="purpose">Renders the /faq page with the shared FAQ list, a WhatsApp link for further help, and the account section.</p>
+  <details><summary>Details</summary><ul><li>Injects FAQPage JSON-LD from faqJsonLd in a script tag.</li><li>FAQ items come from FaqList, shared with home and pricing pages.</li><li>meta() sets title &quot;FAQ&quot; and path /faq.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-sections-faqlist-tsx">app/components/sections/FaqList.tsx</a><a href="#f-app-lib-faq-ts">app/lib/faq.ts</a><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-not-found-tsx" data-runs="browser" data-q="app/routes/not-found.tsx 404 page catch-all route that shows a simple &quot;page not found&quot; message with a link back to the home page. pre-rendered at /404/; .htaccess uses it as the errordocument 404. meta() marks the page noindex.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>not-found.tsx</code></header>
+  <h3>404 page</h3>
+  <p class="purpose">Catch-all route that shows a simple &quot;Page not found&quot; message with a link back to the home page.</p>
+  <details><summary>Details</summary><ul><li>Pre-rendered at /404/; .htaccess uses it as the ErrorDocument 404.</li><li>meta() marks the page noindex.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-ts">app/routes.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-pricing-tsx" data-runs="browser" data-q="app/routes/pricing.tsx pricing page renders /pricing with a page header, the two plan cards, download section, account section and the faq list. header text states starter and pro prices and that payment happens inside the app. reuses the pricing section component without its own heading. meta() adds software json-ld from site.ts.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>pricing.tsx</code></header>
+  <h3>Pricing page</h3>
+  <p class="purpose">Renders /pricing with a page header, the two plan cards, download section, account section and the FAQ list.</p>
+  <details><summary>Details</summary><ul><li>Header text states Starter and Pro prices and that payment happens inside the app.</li><li>Reuses the Pricing section component without its own heading.</li><li>meta() adds software JSON-LD from site.ts.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-sections-pricing-tsx">app/components/sections/Pricing.tsx</a><a href="#f-app-components-sections-download-tsx">app/components/sections/Download.tsx</a><a href="#f-app-components-sections-faqlist-tsx">app/components/sections/FaqList.tsx</a><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-privacy-policy-tsx" data-runs="browser" data-q="app/routes/privacy-policy.tsx privacy policy page renders /privacy-policy: what personal and payment data is collected, how it is used, receipts and record keeping, cookies, and contact details. uses the shared legalpage layout with sections and an at-a-glance summary. states razorpay handles card/upi data; payment records kept at least 6 years. says the site only stores the light/dark theme choice in the browser.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>privacy-policy.tsx</code></header>
+  <h3>Privacy policy page</h3>
+  <p class="purpose">Renders /privacy-policy: what personal and payment data is collected, how it is used, receipts and record keeping, cookies, and contact details.</p>
+  <details><summary>Details</summary><ul><li>Uses the shared LegalPage layout with sections and an at-a-glance summary.</li><li>States Razorpay handles card/UPI data; payment records kept at least 6 years.</li><li>Says the site only stores the light/dark theme choice in the browser.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-refund-policy-tsx" data-runs="browser" data-q="app/routes/refund-policy.tsx refund and cancellation policy renders /refund-policy: refunds only for duplicate payments or plans that could not be activated, how to ask, refund timing and cancelling orders. uses legalpage plus wahref/mailhref helpers for prefilled whatsapp and email links. email contact is shown only if site.email is set. states refunds take about 5-7 working days and plans never auto-renew.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>refund-policy.tsx</code></header>
+  <h3>Refund and cancellation policy</h3>
+  <p class="purpose">Renders /refund-policy: refunds only for duplicate payments or plans that could not be activated, how to ask, refund timing and cancelling orders.</p>
+  <details><summary>Details</summary><ul><li>Uses LegalPage plus waHref/mailHref helpers for prefilled WhatsApp and email links.</li><li>Email contact is shown only if SITE.email is set.</li><li>States refunds take about 5-7 working days and plans never auto-renew.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-routes-terms-tsx" data-runs="browser" data-q="app/routes/terms.tsx terms and conditions page renders /terms: rules for using the site, app and plans, including accounts, payments, licence, refunds, liability and termination. uses the shared legalpage layout with a sections array and at-a-glance summary. licence section: one account, device count per plan, one queued plan at a time. contact block shows email and address only when set in site.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/routes/</span>terms.tsx</code></header>
+  <h3>Terms and conditions page</h3>
+  <p class="purpose">Renders /terms: rules for using the site, app and plans, including accounts, payments, licence, refunds, liability and termination.</p>
+  <details><summary>Details</summary><ul><li>Uses the shared LegalPage layout with a sections array and at-a-glance summary.</li><li>Licence section: one account, device count per plan, one queued plan at a time.</li><li>Contact block shows email and address only when set in SITE.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-components" data-group>
+  <div class="g-head"><span class="g-ico">◧</span><div><h2>Website components <small>23</small></h2><p>Header, footer, sections and blog pieces the pages are built from.</p></div></div>
+  <div class="grid"><article class="card" id="f-app-components-downloadlink-tsx" data-runs="browser" data-q="app/components/downloadlink.tsx download button and toast provides the download link used across the site and the single pop-up toast that shows a short message when the installer link is not set yet. exports downloadlink and toast components. if site.download is empty, clicking shows a 'coming soon' toast instead of navigating. toast listens for a window 'sx-toast' custom event and hides after 3.2 seconds. toast must be mounted once in the layout.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>DownloadLink.tsx</code></header>
+  <h3>Download button and toast</h3>
+  <p class="purpose">Provides the Download link used across the site and the single pop-up toast that shows a short message when the installer link is not set yet.</p>
+  <details><summary>Details</summary><ul><li>Exports DownloadLink and Toast components.</li><li>If SITE.download is empty, clicking shows a 'coming soon' toast instead of navigating.</li><li>Toast listens for a window 'sx-toast' custom event and hides after 3.2 seconds.</li><li>Toast must be mounted once in the layout.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-layout-tsx">app/routes/_layout.tsx</a><a href="#f-app-routes-download-tsx">app/routes/download.tsx</a><a href="#f-app-components-header-tsx">app/components/Header.tsx</a><a href="#f-app-components-sections-download-tsx">app/components/sections/Download.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-footer-tsx" data-runs="browser" data-q="app/components/footer.tsx site footer renders the dark footer on every page with the logo, a short tagline, social buttons, product/company/legal link columns and a copyright line. footer stays dark in both light and dark themes. legal link labels come from legal in site.ts, shortened by string replace. youtube and whatsapp links come from site. bottom row has right padding so the floating theme button does not cover it.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>Footer.tsx</code></header>
+  <h3>Site footer</h3>
+  <p class="purpose">Renders the dark footer on every page with the logo, a short tagline, social buttons, Product/Company/Legal link columns and a copyright line.</p>
+  <details><summary>Details</summary><ul><li>Footer stays dark in both light and dark themes.</li><li>Legal link labels come from LEGAL in site.ts, shortened by string replace.</li><li>YouTube and WhatsApp links come from SITE.</li><li>Bottom row has right padding so the floating theme button does not cover it.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a><a href="#f-app-components-logo-tsx">app/components/Logo.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-layout-tsx">app/routes/_layout.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-header-tsx" data-runs="browser" data-q="app/components/header.tsx header, mega menu, mobile menu renders the sticky top bar with logo, main links, a features mega menu, a download button and a full-screen menu overlay for smaller screens. exports header; megamenu, menuoverlay and menucontacts are internal. writes header height to css variable --hd-h via resizeobserver. mega menu opens on hover (fine pointer) or click; escape closes it. overlay locks body scroll, traps tab focus and returns focus to the menu button. phone menu: the links start right under the header (no big gap) phone menu: numbers sit beside their words and have one width, so every word starts at the same place">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>Header.tsx</code></header>
+  <h3>Header, mega menu, mobile menu</h3>
+  <p class="purpose">Renders the sticky top bar with logo, main links, a Features mega menu, a Download button and a full-screen Menu overlay for smaller screens.</p>
+  <details><summary>Details</summary><ul><li>Exports Header; MegaMenu, MenuOverlay and MenuContacts are internal.</li><li>Writes header height to CSS variable --hd-h via ResizeObserver.</li><li>Mega menu opens on hover (fine pointer) or click; Escape closes it.</li><li>Overlay locks body scroll, traps Tab focus and returns focus to the Menu button.</li><li>Phone menu: the links start right under the header (no big gap)</li><li>Phone menu: numbers sit beside their words and have one width, so every word starts at the same place</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-downloadlink-tsx">app/components/DownloadLink.tsx</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a><a href="#f-app-components-logo-tsx">app/components/Logo.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-layout-tsx">app/routes/_layout.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-icon-tsx" data-runs="browser" data-q="app/components/icon.tsx line icon set draws small svg line icons (windows, search, arrows, chat, youtube, sun, moon and more) by name, using the current text colour. exports icon component and iconname type. icon names are the keys of the paths object; add new icons there. default size class is h-5 w-5; icons are aria-hidden. eye, heart, left and right icons (views, likes, carousel)">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>Icon.tsx</code></header>
+  <h3>Line icon set</h3>
+  <p class="purpose">Draws small SVG line icons (Windows, search, arrows, chat, YouTube, sun, moon and more) by name, using the current text colour.</p>
+  <details><summary>Details</summary><ul><li>Exports Icon component and IconName type.</li><li>Icon names are the keys of the PATHS object; add new icons there.</li><li>Default size class is h-5 w-5; icons are aria-hidden.</li><li>eye, heart, left and right icons (views, likes, carousel)</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-routes-contact-tsx">app/routes/contact.tsx</a><a href="#f-app-components-footer-tsx">app/components/Footer.tsx</a><a href="#f-app-components-header-tsx">app/components/Header.tsx</a><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a><a href="#f-app-components-themetoggle-tsx">app/components/ThemeToggle.tsx</a><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-components-blog-spotlight-tsx">app/components/blog/Spotlight.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-components-sections-download-tsx">app/components/sections/Download.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-legalpage-tsx" data-runs="browser" data-q="app/components/legalpage.tsx legal page layout shared layout for the privacy, terms, refund and delivery pages, with a contents list, numbered section cards, a contact card and links to the other policies. exports legalpage, reachus, wahref, mailhref and the legalsection type. contents list highlights the section in view using intersectionobserver. email links and text appear only when site.email is set. optional 'glance' tiles show short facts above the sections.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>LegalPage.tsx</code></header>
+  <h3>Legal page layout</h3>
+  <p class="purpose">Shared layout for the Privacy, Terms, Refund and Delivery pages, with a contents list, numbered section cards, a contact card and links to the other policies.</p>
+  <details><summary>Details</summary><ul><li>Exports LegalPage, ReachUs, waHref, mailHref and the LegalSection type.</li><li>Contents list highlights the section in view using IntersectionObserver.</li><li>Email links and text appear only when SITE.email is set.</li><li>Optional 'glance' tiles show short facts above the sections.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a><a href="#f-app-components-pagehead-tsx">app/components/PageHead.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-delivery-policy-tsx">app/routes/delivery-policy.tsx</a><a href="#f-app-routes-privacy-policy-tsx">app/routes/privacy-policy.tsx</a><a href="#f-app-routes-refund-policy-tsx">app/routes/refund-policy.tsx</a><a href="#f-app-routes-terms-tsx">app/routes/terms.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-logo-tsx" data-runs="browser" data-q="app/components/logo.tsx site logo link shows the schemax logo image and name as a link to the home page, switching to the light logo on dark backgrounds or in dark mode. prop dark=true forces the light logo for always-dark areas (footer, menu). otherwise swaps logo.png and logo-light.png with the dark: class. image paths go through asset() so the base path is respected. word 'schematics' hides on very narrow screens.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>Logo.tsx</code></header>
+  <h3>Site logo link</h3>
+  <p class="purpose">Shows the Schemax logo image and name as a link to the home page, switching to the light logo on dark backgrounds or in dark mode.</p>
+  <details><summary>Details</summary><ul><li>Prop dark=true forces the light logo for always-dark areas (footer, menu).</li><li>Otherwise swaps logo.png and logo-light.png with the dark: class.</li><li>Image paths go through asset() so the base path is respected.</li><li>Word 'Schematics' hides on very narrow screens.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-components-footer-tsx">app/components/Footer.tsx</a><a href="#f-app-components-header-tsx">app/components/Header.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-pagehead-tsx" data-runs="browser" data-q="app/components/pagehead.tsx inner page intro band renders the dark intro band with an eyebrow, the page's single h1 title and an optional lead line at the top of inner pages. exports pagehead. joined=true removes rounded bottom corners so it merges into a dark section below (about page). background is radial teal gradients over a dark teal base. compact: a lower band and smaller heading (the blog list)">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>PageHead.tsx</code></header>
+  <h3>Inner page intro band</h3>
+  <p class="purpose">Renders the dark intro band with an eyebrow, the page's single h1 title and an optional lead line at the top of inner pages.</p>
+  <details><summary>Details</summary><ul><li>Exports PageHead.</li><li>joined=true removes rounded bottom corners so it merges into a dark section below (About page).</li><li>Background is radial teal gradients over a dark teal base.</li><li>compact: a lower band and smaller heading (the blog list)</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-routes-about-tsx">app/routes/about.tsx</a><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-contact-tsx">app/routes/contact.tsx</a><a href="#f-app-routes-download-tsx">app/routes/download.tsx</a><a href="#f-app-routes-faq-tsx">app/routes/faq.tsx</a><a href="#f-app-routes-pricing-tsx">app/routes/pricing.tsx</a><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-reveal-tsx" data-runs="browser" data-q="app/components/reveal.tsx scroll reveal animation wraps a group of elements and animates each child into place as it scrolls into view, and back out when scrolling up. modes: 'below' fades up, 'sides' glides from left/right, 'split' moves [data-reveal=a/b] parts. on first load, items already on screen stay put so nothing jumps; pre-rendered html stays visible. skipped entirely when the visitor prefers reduced motion. inline styles are cleared at the end state so css hover effects still work.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>Reveal.tsx</code></header>
+  <h3>Scroll reveal animation</h3>
+  <p class="purpose">Wraps a group of elements and animates each child into place as it scrolls into view, and back out when scrolling up.</p>
+  <details><summary>Details</summary><ul><li>Modes: 'below' fades up, 'sides' glides from left/right, 'split' moves [data-reveal=a/b] parts.</li><li>On first load, items already on screen stay put so nothing jumps; pre-rendered HTML stays visible.</li><li>Skipped entirely when the visitor prefers reduced motion.</li><li>Inline styles are cleared at the end state so CSS hover effects still work.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-components-sections-aboutcards-tsx">app/components/sections/AboutCards.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-components-sections-blocks-tsx">app/components/sections/Blocks.tsx</a><a href="#f-app-components-sections-faqlist-tsx">app/components/sections/FaqList.tsx</a><a href="#f-app-components-sections-features-tsx">app/components/sections/Features.tsx</a><a href="#f-app-components-sections-pricing-tsx">app/components/sections/Pricing.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-themetoggle-tsx" data-runs="browser" data-q="app/components/themetoggle.tsx floating theme button shows a round button in the bottom-right corner on every page that switches between light and dark theme. exports themefab (not themetoggle). sun and moon icons swap through the css .dark class, avoiding hydration mismatch. calls toggle() from usetheme in theme.ts.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/</span>ThemeToggle.tsx</code></header>
+  <h3>Floating theme button</h3>
+  <p class="purpose">Shows a round button in the bottom-right corner on every page that switches between light and dark theme.</p>
+  <details><summary>Details</summary><ul><li>Exports ThemeFab (not ThemeToggle).</li><li>Sun and moon icons swap through the CSS .dark class, avoiding hydration mismatch.</li><li>Calls toggle() from useTheme in theme.ts.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-theme-ts">app/lib/theme.ts</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-layout-tsx">app/routes/_layout.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-blog-cards-tsx" data-runs="browser" data-q="app/components/blog/cards.tsx blog post cards provides the card designs used on the blog list: a wide featured card, tall 'start here' cover cards, compact mini cards, and the shared topic/date line. exports postmeta, stats, spotcard (one slide of the carousel), covercard and minicard. uses the uploaded post image if present, otherwise an illustrated cover. postmeta shows pillar, hindi and scheduled badges based on post fields. sets lang='hi' on titles and descriptions of hindi posts. cards show the views and likes (stats) once the api has answered long titles and texts are cut after 2–3 lines so cards stay even">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/blog/</span>Cards.tsx</code></header>
+  <h3>Blog post cards</h3>
+  <p class="purpose">Provides the card designs used on the blog list: a wide featured card, tall 'start here' cover cards, compact mini cards, and the shared topic/date line.</p>
+  <details><summary>Details</summary><ul><li>Exports PostMeta, Stats, SpotCard (one slide of the carousel), CoverCard and MiniCard.</li><li>Uses the uploaded post image if present, otherwise an illustrated Cover.</li><li>PostMeta shows Pillar, Hindi and Scheduled badges based on post fields.</li><li>Sets lang='hi' on titles and descriptions of Hindi posts.</li><li>Cards show the views and likes (Stats) once the API has answered</li><li>Long titles and texts are cut after 2–3 lines so cards stay even</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-blog-cover-tsx">app/components/blog/Cover.tsx</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-content-stats-ts">app/content/stats.ts</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-components-blog-spotlight-tsx">app/components/blog/Spotlight.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-blog-spotlight-tsx" data-runs="browser" data-q="app/components/blog/spotlight.tsx blog carousel (top of /blog) up to 6 posts in random order that change by themselves every 6 seconds, with round ‹ › buttons on both sides, dots below, swipe on phones and the arrow keys. stops while the pointer or keyboard focus is on it, while the tab is hidden, and for readers who ask for less motion the build shows the newest posts first (what search engines read); the browser shuffles them all slides share one grid cell, so the box keeps the height of the tallest and nothing jumps the active dot fills up while its post is shown">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/blog/</span>Spotlight.tsx</code></header>
+  <h3>Blog carousel (top of /blog)</h3>
+  <p class="purpose">Up to 6 posts in random order that change by themselves every 6 seconds, with round ‹ › buttons on both sides, dots below, swipe on phones and the arrow keys.</p>
+  <details><summary>Details</summary><ul><li>Stops while the pointer or keyboard focus is on it, while the tab is hidden, and for readers who ask for less motion</li><li>The build shows the newest posts first (what search engines read); the browser shuffles them</li><li>All slides share one grid cell, so the box keeps the height of the tallest and nothing jumps</li><li>The active dot fills up while its post is shown</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a><a href="#f-app-content-stats-ts">app/content/stats.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-blog-cover-tsx" data-runs="browser" data-q="app/components/blog/cover.tsx illustrated post covers draws built-in svg cover pictures (boards, schematic, meter, layers, uart log, key, phone) for blog posts that have no uploaded image. exports cover component and coverkind type with eight kinds. svg markup is stored as strings and inserted with dangerouslysetinnerhtml. pass a label to make it an accessible image; otherwise it is aria-hidden.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/blog/</span>Cover.tsx</code></header>
+  <h3>Illustrated post covers</h3>
+  <p class="purpose">Draws built-in SVG cover pictures (boards, schematic, meter, layers, UART log, key, phone) for blog posts that have no uploaded image.</p>
+  <details><summary>Details</summary><ul><li>Exports Cover component and CoverKind type with eight kinds.</li><li>SVG markup is stored as strings and inserted with dangerouslySetInnerHTML.</li><li>Pass a label to make it an accessible image; otherwise it is aria-hidden.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-components-blog-rich-tsx" data-runs="browser" data-q="app/components/blog/rich.tsx guide body renderer turns the structured content blocks of a blog guide into html: paragraphs, subheadings, notes, bullet and numbered lists, and tables. exports inline and blocks. inline supports only **bold** and [label](url) syntax. links starting with '/' use router link; others open in a new tab. tables scroll sideways on small screens (min width 560px). writes plain article markup (p, ul, ol, table, aside.note): the look comes from .post-html in app.css">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/blog/</span>Rich.tsx</code></header>
+  <h3>Guide body renderer</h3>
+  <p class="purpose">Turns the structured content blocks of a blog guide into HTML: paragraphs, subheadings, notes, bullet and numbered lists, and tables.</p>
+  <details><summary>Details</summary><ul><li>Exports Inline and Blocks.</li><li>Inline supports only **bold** and [label](url) syntax.</li><li>Links starting with '/' use router Link; others open in a new tab.</li><li>Tables scroll sideways on small screens (min width 560px).</li><li>Writes plain article markup (p, ul, ol, table, aside.note): the look comes from .post-html in app.css</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-aboutcards-tsx" data-runs="browser" data-q="app/components/sections/aboutcards.tsx about section cards renders the about section as five large cards (our story, mission, vision, values, community) that stack on top of each other while scrolling. exports aboutcards; head=false hides the section heading. cards are sticky with offsets based on --hd-h and a per-card --i index. uses reveal from='sides' so cards glide in from alternating sides. always dark; the fifth card uses a light background.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>AboutCards.tsx</code></header>
+  <h3>About section cards</h3>
+  <p class="purpose">Renders the About section as five large cards (Our story, Mission, Vision, Values, Community) that stack on top of each other while scrolling.</p>
+  <details><summary>Details</summary><ul><li>Exports AboutCards; head=false hides the section heading.</li><li>Cards are sticky with offsets based on --hd-h and a per-card --i index.</li><li>Uses Reveal from='sides' so cards glide in from alternating sides.</li><li>Always dark; the fifth card uses a light background.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-reveal-tsx">app/components/Reveal.tsx</a><a href="#f-app-components-sections-sectionhead-tsx">app/components/sections/SectionHead.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-about-tsx">app/routes/about.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-account-tsx" data-runs="browser" data-q="app/components/sections/account.tsx account how-to section explains in three steps how to download the app, register and sign in inside it, next to the real sign-in screenshot with numbered markers. exports account; the website itself has no login or sign-up. includes a note on hwid reset for moving a licence to a new pc. marker positions are percentages of the 385x570 screenshot. links to /#download and whatsapp help.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>Account.tsx</code></header>
+  <h3>Account how-to section</h3>
+  <p class="purpose">Explains in three steps how to download the app, register and sign in inside it, next to the real sign-in screenshot with numbered markers.</p>
+  <details><summary>Details</summary><ul><li>Exports Account; the website itself has no login or sign-up.</li><li>Includes a note on HWID Reset for moving a licence to a new PC.</li><li>Marker positions are percentages of the 385x570 screenshot.</li><li>Links to /#download and WhatsApp help.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a><a href="#f-app-components-reveal-tsx">app/components/Reveal.tsx</a><a href="#f-app-components-sections-sectionhead-tsx">app/components/sections/SectionHead.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-home-tsx">app/routes/home.tsx</a><a href="#f-app-routes-about-tsx">app/routes/about.tsx</a><a href="#f-app-routes-contact-tsx">app/routes/contact.tsx</a><a href="#f-app-routes-download-tsx">app/routes/download.tsx</a><a href="#f-app-routes-faq-tsx">app/routes/faq.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-blocks-tsx" data-runs="browser" data-q="app/components/sections/blocks.tsx process steps section shows the four-step repair process (find the model, open side by side, find the net, fix it) in one outlined box split by divider lines. exports process, despite the file name blocks.tsx. step text comes from steps in site.ts. slide=true makes steps slide in from the sides (about page).">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>Blocks.tsx</code></header>
+  <h3>Process steps section</h3>
+  <p class="purpose">Shows the four-step repair process (find the model, open side by side, find the net, fix it) in one outlined box split by divider lines.</p>
+  <details><summary>Details</summary><ul><li>Exports Process, despite the file name Blocks.tsx.</li><li>Step text comes from STEPS in site.ts.</li><li>slide=true makes steps slide in from the sides (About page).</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-reveal-tsx">app/components/Reveal.tsx</a><a href="#f-app-components-sections-sectionhead-tsx">app/components/sections/SectionHead.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-about-tsx">app/routes/about.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-download-tsx" data-runs="browser" data-q="app/components/sections/download.tsx download monitor section shows a desktop monitor that zooms in as you scroll, moving from a loading screen to the full-screen download panel with the windows download button. exports download; animation math runs in a scroll/resize requestanimationframe loop. uses clip-path and transforms on bezel, screen, stand and glare refs. the #download anchor sits where the zoom finishes. reduced motion shows the finished panel without pinning.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>Download.tsx</code></header>
+  <h3>Download monitor section</h3>
+  <p class="purpose">Shows a desktop monitor that zooms in as you scroll, moving from a loading screen to the full-screen download panel with the Windows download button.</p>
+  <details><summary>Details</summary><ul><li>Exports Download; animation math runs in a scroll/resize requestAnimationFrame loop.</li><li>Uses clip-path and transforms on bezel, screen, stand and glare refs.</li><li>The #download anchor sits where the zoom finishes.</li><li>Reduced motion shows the finished panel without pinning.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-downloadlink-tsx">app/components/DownloadLink.tsx</a><a href="#f-app-components-icon-tsx">app/components/Icon.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-pricing-tsx">app/routes/pricing.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-faqlist-tsx" data-runs="browser" data-q="app/components/sections/faqlist.tsx faq accordion list renders the faq questions as open/close cards using native details elements, with the first answer open. exports faqlist; questions come from faq in faq.ts. answers mentioning 'youtube channel' get a link to the channel. wrapped in reveal for a staggered scroll animation.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>FaqList.tsx</code></header>
+  <h3>FAQ accordion list</h3>
+  <p class="purpose">Renders the FAQ questions as open/close cards using native details elements, with the first answer open.</p>
+  <details><summary>Details</summary><ul><li>Exports FaqList; questions come from FAQ in faq.ts.</li><li>Answers mentioning 'YouTube channel' get a link to the channel.</li><li>Wrapped in Reveal for a staggered scroll animation.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-faq-ts">app/lib/faq.ts</a><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-reveal-tsx">app/components/Reveal.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-home-tsx">app/routes/home.tsx</a><a href="#f-app-routes-faq-tsx">app/routes/faq.tsx</a><a href="#f-app-routes-pricing-tsx">app/routes/pricing.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-featureart-tsx" data-runs="browser" data-q="app/components/sections/featureart.tsx feature illustrations draws mock app-window pictures for the five features (board viewer, schematic, layers, search, diode readings) shown on the home page. exports featureart; key k picks the picture, alt sets the aria-label. html strings are inserted with dangerouslysetinnerhtml; styles live in app/styles/art.css. comment notes they can later be replaced with real screenshot images.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>FeatureArt.tsx</code></header>
+  <h3>Feature illustrations</h3>
+  <p class="purpose">Draws mock app-window pictures for the five features (board viewer, schematic, layers, search, diode readings) shown on the home page.</p>
+  <details><summary>Details</summary><ul><li>Exports FeatureArt; key k picks the picture, alt sets the aria-label.</li><li>HTML strings are inserted with dangerouslySetInnerHTML; styles live in app/styles/art.css.</li><li>Comment notes they can later be replaced with real screenshot images.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-styles-art-css">app/styles/art.css</a></div><div class="rel"><b>Used by</b><a href="#f-app-components-sections-features-tsx">app/components/sections/Features.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-features-tsx" data-runs="browser" data-q="app/components/sections/features.tsx features section lists the five app features as alternating picture-and-text-card rows, each with a heading, description, tick list and a 'get the app' link. exports features; data comes from features in site.ts. uses reveal from='split': picture and card slide in from opposite sides. on desktop the card overlaps the picture edge; on phones it overlaps the bottom. overflow-x-clip: cards sliding in from the side never widen the page on phones">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>Features.tsx</code></header>
+  <h3>Features section</h3>
+  <p class="purpose">Lists the five app features as alternating picture-and-text-card rows, each with a heading, description, tick list and a 'Get the app' link.</p>
+  <details><summary>Details</summary><ul><li>Exports Features; data comes from FEATURES in site.ts.</li><li>Uses Reveal from='split': picture and card slide in from opposite sides.</li><li>On desktop the card overlaps the picture edge; on phones it overlaps the bottom.</li><li>overflow-x-clip: cards sliding in from the side never widen the page on phones</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-reveal-tsx">app/components/Reveal.tsx</a><a href="#f-app-components-sections-featureart-tsx">app/components/sections/FeatureArt.tsx</a><a href="#f-app-components-sections-sectionhead-tsx">app/components/sections/SectionHead.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-hero-tsx" data-runs="browser" data-q="app/components/sections/hero.tsx home page hero renders the top banner of the home page with the main headline, two call-to-action buttons and trust points over animated circuit-board traces. exports hero; contains the home page h1. a light spot follows the pointer via --sx/--sy css variables, and drifts when idle. text intro animation is pure css in art.css. animation pauses when the hero is off screen.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>Hero.tsx</code></header>
+  <h3>Home page hero</h3>
+  <p class="purpose">Renders the top banner of the home page with the main headline, two call-to-action buttons and trust points over animated circuit-board traces.</p>
+  <details><summary>Details</summary><ul><li>Exports Hero; contains the home page h1.</li><li>A light spot follows the pointer via --sx/--sy CSS variables, and drifts when idle.</li><li>Text intro animation is pure CSS in art.css.</li><li>Animation pauses when the hero is off screen.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-styles-art-css">app/styles/art.css</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-home-tsx">app/routes/home.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-pricing-tsx" data-runs="browser" data-q="app/components/sections/pricing.tsx pricing plans section shows the two plans (starter and pro) as expanding panels; hovering or tapping a plan opens its full details and feature list. exports pricing; head=false hides the section heading. plan data comes from plans and plan_features in site.ts. the featured plan (pro) is open first and styled dark. hover-to-open only on wide screens with a hover pointer.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>Pricing.tsx</code></header>
+  <h3>Pricing plans section</h3>
+  <p class="purpose">Shows the two plans (Starter and Pro) as expanding panels; hovering or tapping a plan opens its full details and feature list.</p>
+  <details><summary>Details</summary><ul><li>Exports Pricing; head=false hides the section heading.</li><li>Plan data comes from PLANS and PLAN_FEATURES in site.ts.</li><li>The featured plan (Pro) is open first and styled dark.</li><li>Hover-to-open only on wide screens with a hover pointer.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a><a href="#f-app-components-reveal-tsx">app/components/Reveal.tsx</a><a href="#f-app-components-sections-sectionhead-tsx">app/components/sections/SectionHead.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-home-tsx">app/routes/home.tsx</a><a href="#f-app-routes-pricing-tsx">app/routes/pricing.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-components-sections-sectionhead-tsx" data-runs="browser" data-q="app/components/sections/sectionhead.tsx section heading block renders the centred eyebrow label, heading and optional lead text used at the top of most sections. exports sectionhead. as='h1' lets a page use it as its main heading; default is h2. dark=true switches text colours for dark backgrounds.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/components/sections/</span>SectionHead.tsx</code></header>
+  <h3>Section heading block</h3>
+  <p class="purpose">Renders the centred eyebrow label, heading and optional lead text used at the top of most sections.</p>
+  <details><summary>Details</summary><ul><li>Exports SectionHead.</li><li>as='h1' lets a page use it as its main heading; default is h2.</li><li>dark=true switches text colours for dark backgrounds.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-components-sections-aboutcards-tsx">app/components/sections/AboutCards.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-components-sections-blocks-tsx">app/components/sections/Blocks.tsx</a><a href="#f-app-components-sections-features-tsx">app/components/sections/Features.tsx</a><a href="#f-app-components-sections-pricing-tsx">app/components/sections/Pricing.tsx</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-style" data-group>
+  <div class="g-head"><span class="g-ico">✎</span><div><h2>Styles &amp; helpers <small>5</small></h2><p>Site design and small shared helpers.</p></div></div>
+  <div class="grid"><article class="card" id="f-app-app-css" data-runs="browser" data-q="app/app.css main stylesheet and theme holds the site's colour theme for light and dark mode, fonts, base styles and shared css classes like buttons, cards, blog post body and legal page text. change colours in the --sx-* variables; components use tokens like bg-page, text-ink dark mode follows a .dark class on &lt;html&gt; styles admin-written post html via .post-html; legal pages via .prose-legal download monitor animation, blog helpers, and reduced-motion overrides at the bottom post body (.post-html): numbered section chips, teal list dots and number circles, bulb notes, dark-header striped tables, code, pictures carousel dot fill (.sx-fill)">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/</span>app.css</code></header>
+  <h3>Main stylesheet and theme</h3>
+  <p class="purpose">Holds the site's colour theme for light and dark mode, fonts, base styles and shared CSS classes like buttons, cards, blog post body and legal page text.</p>
+  <details><summary>Details</summary><ul><li>Change colours in the --sx-* variables; components use tokens like bg-page, text-ink</li><li>Dark mode follows a .dark class on &lt;html&gt;</li><li>Styles admin-written post HTML via .post-html; legal pages via .prose-legal</li><li>Download monitor animation, blog helpers, and reduced-motion overrides at the bottom</li><li>Post body (.post-html): numbered section chips, teal list dots and number circles, bulb notes, dark-header striped tables, code, pictures</li><li>Carousel dot fill (.sx-fill)</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-styles-art-css">app/styles/art.css</a></div><div class="rel"><b>Used by</b><a href="#f-app-root-tsx">app/root.tsx</a><a href="#f-app-styles-art-css">app/styles/art.css</a></div></footer>
+</article>
+<article class="card" id="f-app-styles-art-css" data-runs="browser" data-q="app/styles/art.css illustration and effect styles draws the decorative pictures and animations that plain tailwind cannot express well, such as the hero circuit traces, app window mock-ups and menu reveal. hero intro animations and pointer-lit trace layer use css masks feature mock-ups (.fimg, .ui, .sx-*) use container query units (cqw) full-screen menu circular reveal (.h5-ov) and footer wordmark fill (.f-word) looks the same in light and dark mode; respects reduced motion">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/styles/</span>art.css</code></header>
+  <h3>Illustration and effect styles</h3>
+  <p class="purpose">Draws the decorative pictures and animations that plain Tailwind cannot express well, such as the hero circuit traces, app window mock-ups and menu reveal.</p>
+  <details><summary>Details</summary><ul><li>Hero intro animations and pointer-lit trace layer use CSS masks</li><li>Feature mock-ups (.fimg, .ui, .sx-*) use container query units (cqw)</li><li>Full-screen menu circular reveal (.h5-ov) and footer wordmark fill (.f-word)</li><li>Looks the same in light and dark mode; respects reduced motion</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-app-css">app/app.css</a></div><div class="rel"><b>Used by</b><a href="#f-app-app-css">app/app.css</a><a href="#f-app-components-sections-featureart-tsx">app/components/sections/FeatureArt.tsx</a><a href="#f-app-components-sections-hero-tsx">app/components/sections/Hero.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-lib-faq-ts" data-runs="content" data-q="app/lib/faq.ts faq data holds the list of frequently asked questions and answers, plus the matching structured data for search engines. exports faq (question/answer list) and faqjsonld (schema.org faqpage). covers app overview, net search, pricing, account, hwid reset, windows 11 and learning. edit answers here; faqlist and the json-ld both read this list.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/lib/</span>faq.ts</code></header>
+  <h3>FAQ data</h3>
+  <p class="purpose">Holds the list of frequently asked questions and answers, plus the matching structured data for search engines.</p>
+  <details><summary>Details</summary><ul><li>Exports FAQ (question/answer list) and faqJsonLd (schema.org FAQPage).</li><li>Covers app overview, net search, pricing, account, HWID Reset, Windows 11 and learning.</li><li>Edit answers here; FaqList and the JSON-LD both read this list.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-routes-faq-tsx">app/routes/faq.tsx</a><a href="#f-app-components-sections-faqlist-tsx">app/components/sections/FaqList.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-lib-site-ts" data-runs="config" data-q="app/lib/site.ts site settings and seo helpers central place for brand details, contact links, navigation, features, plans, legal page list, and helper functions that build page urls and seo meta tags. exports site, nav, menu, features, steps, plans, plan_features, legal and softwarejsonld. empty site fields (email, download, version) hide related ui until filled. seo() builds title, description, canonical, open graph, hreflang and json-ld tags. asset() and uploadurl() add the base path for the github pages preview.">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir">app/lib/</span>site.ts</code></header>
+  <h3>Site settings and SEO helpers</h3>
+  <p class="purpose">Central place for brand details, contact links, navigation, features, plans, legal page list, and helper functions that build page URLs and SEO meta tags.</p>
+  <details><summary>Details</summary><ul><li>Exports SITE, NAV, MENU, FEATURES, STEPS, PLANS, PLAN_FEATURES, LEGAL and softwareJsonLd.</li><li>Empty SITE fields (email, download, version) hide related UI until filled.</li><li>seo() builds title, description, canonical, Open Graph, hreflang and JSON-LD tags.</li><li>asset() and uploadUrl() add the base path for the GitHub Pages preview.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-root-tsx">app/root.tsx</a><a href="#f-app-routes-home-tsx">app/routes/home.tsx</a><a href="#f-app-routes-about-tsx">app/routes/about.tsx</a><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-routes-contact-tsx">app/routes/contact.tsx</a><a href="#f-app-routes-delivery-policy-tsx">app/routes/delivery-policy.tsx</a><a href="#f-app-routes-download-tsx">app/routes/download.tsx</a><a href="#f-app-routes-faq-tsx">app/routes/faq.tsx</a><a href="#f-app-routes-not-found-tsx">app/routes/not-found.tsx</a><a href="#f-app-routes-pricing-tsx">app/routes/pricing.tsx</a><a href="#f-app-routes-privacy-policy-tsx">app/routes/privacy-policy.tsx</a><a href="#f-app-routes-refund-policy-tsx">app/routes/refund-policy.tsx</a><a href="#f-app-routes-terms-tsx">app/routes/terms.tsx</a><a href="#f-app-components-downloadlink-tsx">app/components/DownloadLink.tsx</a><a href="#f-app-components-footer-tsx">app/components/Footer.tsx</a><a href="#f-app-components-header-tsx">app/components/Header.tsx</a><a href="#f-app-components-legalpage-tsx">app/components/LegalPage.tsx</a><a href="#f-app-components-logo-tsx">app/components/Logo.tsx</a><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-components-sections-aboutcards-tsx">app/components/sections/AboutCards.tsx</a><a href="#f-app-components-sections-account-tsx">app/components/sections/Account.tsx</a><a href="#f-app-components-sections-blocks-tsx">app/components/sections/Blocks.tsx</a><a href="#f-app-components-sections-download-tsx">app/components/sections/Download.tsx</a><a href="#f-app-components-sections-faqlist-tsx">app/components/sections/FaqList.tsx</a><a href="#f-app-components-sections-features-tsx">app/components/sections/Features.tsx</a><a href="#f-app-components-sections-pricing-tsx">app/components/sections/Pricing.tsx</a><a href="#f-app-content-og-server-ts">app/content/og.server.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-lib-theme-ts" data-runs="browser" data-q="app/lib/theme.ts light/dark theme logic manages the light, dark or system theme choice, saves it in the browser, and applies it before the page paints to avoid a white flash. exports themebootscript (inline head script), usetheme hook and themechoice type. choice is stored in localstorage under key 'sx-theme'; 'system' removes it. toggles the .dark class on the html element. keeps several toggles in sync with an 'sx-theme' window event.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/lib/</span>theme.ts</code></header>
+  <h3>Light/dark theme logic</h3>
+  <p class="purpose">Manages the light, dark or system theme choice, saves it in the browser, and applies it before the page paints to avoid a white flash.</p>
+  <details><summary>Details</summary><ul><li>Exports themeBootScript (inline head script), useTheme hook and ThemeChoice type.</li><li>Choice is stored in localStorage under key 'sx-theme'; 'system' removes it.</li><li>Toggles the .dark class on the html element.</li><li>Keeps several toggles in sync with an 'sx-theme' window event.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-app-root-tsx">app/root.tsx</a><a href="#f-app-components-themetoggle-tsx">app/components/ThemeToggle.tsx</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-content" data-group>
+  <div class="g-head"><span class="g-ico">❏</span><div><h2>Blog content (build) <small>8</small></h2><p>How guides and admin posts become blog pages.</p></div></div>
+  <div class="grid"><article class="card" id="f-app-content-types-ts" data-runs="build" data-q="app/content/types.ts blog post data types defines the shape of a blog guide (post), its body blocks and its topic groups, so every guide file and database post follow the same fields. exports types cluster (six topics), block (p, h3, ul, ol, note, table) and post. inline text supports only **bold** and [links](/blog/slug/); internal links must end with a slash. admin (database) posts use html, subtitle, toc, image, category instead of sections, mistakes, faq. a comment still points to app/content/posts.ts; the real file is posts.server.ts.">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">app/content/</span>types.ts</code></header>
+  <h3>Blog post data types</h3>
+  <p class="purpose">Defines the shape of a blog guide (Post), its body blocks and its topic groups, so every guide file and database post follow the same fields.</p>
+  <details><summary>Details</summary><ul><li>Exports types Cluster (six topics), Block (p, h3, ul, ol, note, table) and Post.</li><li>Inline text supports only **bold** and [links](/blog/slug/); internal links must end with a slash.</li><li>Admin (database) posts use html, subtitle, toc, image, category instead of sections, mistakes, faq.</li><li>A comment still points to app/content/posts.ts; the real file is posts.server.ts.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-components-blog-cover-tsx">app/components/blog/Cover.tsx</a></div><div class="rel"><b>Used by</b><a href="#f-app-components-blog-rich-tsx">app/components/blog/Rich.tsx</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a><a href="#f-app-content-db-posts-server-ts">app/content/db-posts.server.ts</a><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a><a href="#f-app-content-posts-common-iphone-panic-strings-ts">app/content/posts/common-iphone-panic-strings.ts</a><a href="#f-app-content-posts-diode-mode-readings-phone-motherboard-ts">app/content/posts/diode-mode-readings-phone-motherboard.ts</a><a href="#f-app-content-posts-how-to-find-a-short-on-a-phone-motherboard-ts">app/content/posts/how-to-find-a-short-on-a-phone-motherboard.ts</a><a href="#f-app-content-posts-how-to-read-a-mobile-phone-schematic-ts">app/content/posts/how-to-read-a-mobile-phone-schematic.ts</a><a href="#f-app-content-posts-iphone-panic-logs-explained-ts">app/content/posts/iphone-panic-logs-explained.ts</a><a href="#f-app-content-posts-mobile-phone-boardview-explained-ts">app/content/posts/mobile-phone-boardview-explained.ts</a><a href="#f-app-content-posts-mobile-schematic-kaise-padhe-ts">app/content/posts/mobile-schematic-kaise-padhe.ts</a><a href="#f-app-content-posts-mobile-schematic-software-india-compared-ts">app/content/posts/mobile-schematic-software-india-compared.ts</a><a href="#f-app-content-posts-open-xzz-pcb-boardview-file-on-windows-ts">app/content/posts/open-xzz-pcb-boardview-file-on-windows.ts</a><a href="#f-app-content-posts-schematic-to-board-cross-search-ts">app/content/posts/schematic-to-board-cross-search.ts</a><a href="#f-app-content-posts-schemax-download-and-setup-ts">app/content/posts/schemax-download-and-setup.ts</a><a href="#f-app-content-posts-trace-under-shields-layers-board-photo-ts">app/content/posts/trace-under-shields-layers-board-photo.ts</a><a href="#f-app-content-posts-uart-terminal-boot-log-basics-ts">app/content/posts/uart-terminal-boot-log-basics.ts</a><a href="#f-app-content-posts-why-pdf-schematics-go-out-of-date-ts">app/content/posts/why-pdf-schematics-go-out-of-date.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-meta-ts" data-runs="browser" data-q="app/content/meta.ts blog topics and card helpers holds the topic names in english and hindi, a date formatter and the slim postcard type that blog list pages use without loading full post text. exports clusters, cluster_order, topicof, fmtdate, postcard; re-exports postpath. topicof uses the admin category (key cat:&lt;name&gt;) when present, else the guide's cluster. fmtdate formats yyyy-mm-dd as en-in or hi-in short dates. safe for browser code: no node or .server imports.">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/content/</span>meta.ts</code></header>
+  <h3>Blog topics and card helpers</h3>
+  <p class="purpose">Holds the topic names in English and Hindi, a date formatter and the slim PostCard type that blog list pages use without loading full post text.</p>
+  <details><summary>Details</summary><ul><li>Exports CLUSTERS, CLUSTER_ORDER, topicOf, fmtDate, PostCard; re-exports postPath.</li><li>topicOf uses the admin category (key cat:&lt;name&gt;) when present, else the guide's cluster.</li><li>fmtDate formats YYYY-MM-DD as en-IN or hi-IN short dates.</li><li>Safe for browser code: no Node or .server imports.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a><a href="#f-app-content-schedule-ts">app/content/schedule.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-server-ts" data-runs="build" data-q="app/content/posts.server.ts blog post collection loads every guide file plus the admin-written database posts, keeps only posts whose date has come, sorts them newest first and offers lookup helpers. exports posts, findpost, readmins, tocard, related, isscheduled. a database post with the same path as a file guide replaces the file guide. in npm run dev scheduled (future-dated) posts also show; a build includes only live ones. reading time: words / 200 (english) or / 160 (hindi), minimum 2 minutes.">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">app/content/</span>posts.server.ts</code></header>
+  <h3>Blog post collection</h3>
+  <p class="purpose">Loads every guide file plus the admin-written database posts, keeps only posts whose date has come, sorts them newest first and offers lookup helpers.</p>
+  <details><summary>Details</summary><ul><li>Exports POSTS, findPost, readMins, toCard, related, isScheduled.</li><li>A database post with the same path as a file guide replaces the file guide.</li><li>In npm run dev scheduled (future-dated) posts also show; a build includes only live ones.</li><li>Reading time: words / 200 (English) or / 160 (Hindi), minimum 2 minutes.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a><a href="#f-app-content-schedule-ts">app/content/schedule.ts</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-app-content-db-posts-server-ts">app/content/db-posts.server.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-routes-download-tsx">app/routes/download.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-content-db-posts-server-ts" data-runs="build" data-q="app/content/db-posts.server.ts database posts loader build time only: reads the admin's posts saved in db-posts.json (by scripts/pull-posts.mjs) and turns each into a page post with db-map.ts. dbposts(): every saved admin post dbpostpaths(): their addresses, for the pre-render list a broken db-posts.json only gives a warning; the build goes on without those posts">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">app/content/</span>db-posts.server.ts</code></header>
+  <h3>Database posts loader</h3>
+  <p class="purpose">Build time only: reads the admin's posts saved in db-posts.json (by scripts/pull-posts.mjs) and turns each into a page post with db-map.ts.</p>
+  <details><summary>Details</summary><ul><li>dbPosts(): every saved admin post</li><li>dbPostPaths(): their addresses, for the pre-render list</li><li>A broken db-posts.json only gives a warning; the build goes on without those posts</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a><a href="#f-app-content-types-ts">app/content/types.ts</a></div><div class="rel"><b>Used by</b><a href="#f-react-router-config-ts">react-router.config.ts</a><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-db-map-ts" data-runs="both" data-q="app/content/db-map.ts admin posts: api → page turns a post from the blog api into the post the pages show (html body, headings for 'on this page', tables that scroll on phones). in the browser it also asks the api for the admin's posts as they are now, so a post published or changed after the last build shows at once. fromapi(): one api post → post (used at build time and in the browser) livecards(): every live admin post as cards, for /blog/ livepost(): one live admin post by its address, for a post page no node.js or vite-only imports: react-router.config.ts loads it too a long excerpt is cut at 160 characters for google's description">
+  <header><span class="run run-both" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/</span>db-map.ts</code></header>
+  <h3>Admin posts: API → page</h3>
+  <p class="purpose">Turns a post from the blog API into the post the pages show (HTML body, headings for 'On this page', tables that scroll on phones). In the browser it also asks the API for the admin's posts as they are now, so a post published or changed after the last build shows at once.</p>
+  <details><summary>Details</summary><ul><li>fromApi(): one API post → Post (used at build time and in the browser)</li><li>liveCards(): every live admin post as cards, for /blog/</li><li>livePost(): one live admin post by its address, for a post page</li><li>No Node.js or Vite-only imports: react-router.config.ts loads it too</li><li>A long excerpt is cut at 160 characters for Google's description</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-api-index-php">api/index.php</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-content-db-posts-server-ts">app/content/db-posts.server.ts</a><a href="#f-app-content-stats-ts">app/content/stats.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-stats-ts" data-runs="browser" data-q="app/content/stats.ts views and likes (browser) asks the blog api for the views and likes of the posts, counts a reader's view and sends their like. no sign-in: the browser keeps a random id so its like counts once and can be taken back. useallcounts(): views and likes of every post, for the blog list usepoststats(slug): counts the view (once a day per browser) and gives the like button its state a like changes the heart at once and goes back if the api says no without the api (github pages preview) no counts are shown">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">app/content/</span>stats.ts</code></header>
+  <h3>Views and likes (browser)</h3>
+  <p class="purpose">Asks the blog API for the views and likes of the posts, counts a reader's view and sends their like. No sign-in: the browser keeps a random id so its like counts once and can be taken back.</p>
+  <details><summary>Details</summary><ul><li>useAllCounts(): views and likes of every post, for the blog list</li><li>usePostStats(slug): counts the view (once a day per browser) and gives the like button its state</li><li>A like changes the heart at once and goes back if the API says no</li><li>Without the API (GitHub Pages preview) no counts are shown</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a><a href="#f-api-index-php">api/index.php</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-tsx">app/routes/blog.tsx</a><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a><a href="#f-app-components-blog-cards-tsx">app/components/blog/Cards.tsx</a><a href="#f-app-components-blog-spotlight-tsx">app/components/blog/Spotlight.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-content-og-server-ts" data-runs="build" data-q="app/content/og.server.ts social preview image picker chooses the social-media preview picture for a post: its own png if one exists, otherwise the site's default image. exports ogimage(slug). checks public/blog/og/&lt;slug&gt;.png on disk at build time. falls back to site.ogimage from app/lib/site.ts.">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">app/content/</span>og.server.ts</code></header>
+  <h3>Social preview image picker</h3>
+  <p class="purpose">Chooses the social-media preview picture for a post: its own PNG if one exists, otherwise the site's default image.</p>
+  <details><summary>Details</summary><ul><li>Exports ogImage(slug).</li><li>Checks public/blog/og/&lt;slug&gt;.png on disk at build time.</li><li>Falls back to SITE.ogImage from app/lib/site.ts.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-lib-site-ts">app/lib/site.ts</a></div><div class="rel"><b>Used by</b><a href="#f-app-routes-blog-post-tsx">app/routes/blog-post.tsx</a></div></footer>
+</article>
+<article class="card" id="f-app-content-schedule-ts" data-runs="build" data-q="app/content/schedule.ts publish date and url helpers decides whether a post is live yet using today's date in india, and builds the page address of a post in english or hindi. exports todayist, islive and postpath. a post is live when its date is on or before today in asia/kolkata time. english path /blog/&lt;slug&gt;/; hindi path /hi/blog/&lt;slug&gt;/. plain typescript with no vite features, so react-router.config.ts can import it.">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">app/content/</span>schedule.ts</code></header>
+  <h3>Publish date and URL helpers</h3>
+  <p class="purpose">Decides whether a post is live yet using today's date in India, and builds the page address of a post in English or Hindi.</p>
+  <details><summary>Details</summary><ul><li>Exports todayIST, isLive and postPath.</li><li>A post is live when its date is on or before today in Asia/Kolkata time.</li><li>English path /blog/&lt;slug&gt;/; Hindi path /hi/blog/&lt;slug&gt;/.</li><li>Plain TypeScript with no Vite features, so react-router.config.ts can import it.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-react-router-config-ts">react-router.config.ts</a></div><div class="rel"><b>Used by</b><a href="#f-react-router-config-ts">react-router.config.ts</a><a href="#f-app-content-meta-ts">app/content/meta.ts</a><a href="#f-app-content-posts-server-ts">app/content/posts.server.ts</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-guides" data-group>
+  <div class="g-head"><span class="g-ico">✍</span><div><h2>Written guides <small>14</small></h2><p>Guides written as TypeScript files; each goes live on its own date.</p></div></div>
+  <div class="grid"><article class="card" id="f-app-content-posts-common-iphone-panic-strings-ts" data-runs="content" data-q="app/content/posts/common-iphone-panic-strings.ts guide: iphone panic strings blog guide listing common iphone panic-log lines (thermalmonitord, i2c, aop, smc, sep, storage, baseband) and which board area each points to. topic: panic logs and uart cluster; cites the ifixit kernel panics wiki. english, publish date 2027-01-20.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>common-iphone-panic-strings.ts</code></header>
+  <h3>Guide: iPhone panic strings</h3>
+  <p class="purpose">Blog guide listing common iPhone panic-log lines (thermalmonitord, i2c, AOP, SMC, SEP, storage, baseband) and which board area each points to.</p>
+  <details><summary>Details</summary><ul><li>Topic: panic logs and UART cluster; cites the iFixit kernel panics wiki.</li><li>English, publish date 2027-01-20.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-diode-mode-readings-phone-motherboard-ts" data-runs="content" data-q="app/content/posts/diode-mode-readings-phone-motherboard.ts guide: diode mode readings blog guide on taking diode-mode readings on a phone board safely and comparing them with a good board or the readings shown in schemax. topic: diagnosis methods cluster; example readings table is illustrative only. english, publish date 2026-12-31.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>diode-mode-readings-phone-motherboard.ts</code></header>
+  <h3>Guide: diode mode readings</h3>
+  <p class="purpose">Blog guide on taking diode-mode readings on a phone board safely and comparing them with a good board or the readings shown in Schemax.</p>
+  <details><summary>Details</summary><ul><li>Topic: diagnosis methods cluster; example readings table is illustrative only.</li><li>English, publish date 2026-12-31.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-how-to-find-a-short-on-a-phone-motherboard-ts" data-runs="content" data-q="app/content/posts/how-to-find-a-short-on-a-phone-motherboard.ts guide: finding a short pillar blog guide on confirming a shorted rail in diode mode, listing its parts, splitting the rail and injecting voltage to find the hot part. topic: diagnosis methods cluster, pillar guide; mentions starter and pro plan prices. english, publish date 2027-01-09.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>how-to-find-a-short-on-a-phone-motherboard.ts</code></header>
+  <h3>Guide: finding a short</h3>
+  <p class="purpose">Pillar blog guide on confirming a shorted rail in diode mode, listing its parts, splitting the rail and injecting voltage to find the hot part.</p>
+  <details><summary>Details</summary><ul><li>Topic: diagnosis methods cluster, pillar guide; mentions Starter and Pro plan prices.</li><li>English, publish date 2027-01-09.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-how-to-read-a-mobile-phone-schematic-ts" data-runs="content" data-q="app/content/posts/how-to-read-a-mobile-phone-schematic.ts guide: reading a schematic pillar blog guide on reading a phone schematic: part designators, power rail names, net names, page links and schemax search tools. topic: reading schematics cluster, pillar; hindi twin is mobile-schematic-kaise-padhe. english, publish date 2026-12-06. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>how-to-read-a-mobile-phone-schematic.ts</code></header>
+  <h3>Guide: reading a schematic</h3>
+  <p class="purpose">Pillar blog guide on reading a phone schematic: part designators, power rail names, net names, page links and Schemax search tools.</p>
+  <details><summary>Details</summary><ul><li>Topic: reading schematics cluster, pillar; Hindi twin is mobile-schematic-kaise-padhe.</li><li>English, publish date 2026-12-06.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-iphone-panic-logs-explained-ts" data-runs="content" data-q="app/content/posts/iphone-panic-logs-explained.ts guide: iphone panic logs pillar blog guide on where iphone panic logs are stored, how to read the panicstring, and how to move from a log to measuring the board. topic: panic logs and uart cluster, pillar; cites the ifixit wiki. english, publish date 2027-01-14. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>iphone-panic-logs-explained.ts</code></header>
+  <h3>Guide: iPhone panic logs</h3>
+  <p class="purpose">Pillar blog guide on where iPhone panic logs are stored, how to read the panicString, and how to move from a log to measuring the board.</p>
+  <details><summary>Details</summary><ul><li>Topic: panic logs and UART cluster, pillar; cites the iFixit wiki.</li><li>English, publish date 2027-01-14.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-mobile-phone-boardview-explained-ts" data-runs="content" data-q="app/content/posts/mobile-phone-boardview-explained.ts guide: boardview explained blog guide explaining what a phone boardview shows: parts, pads, nets, airwires, layers, board photo and diode readings. topic: reading schematics cluster. english, publish date 2026-12-22. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>mobile-phone-boardview-explained.ts</code></header>
+  <h3>Guide: boardview explained</h3>
+  <p class="purpose">Blog guide explaining what a phone boardview shows: parts, pads, nets, airwires, layers, board photo and diode readings.</p>
+  <details><summary>Details</summary><ul><li>Topic: reading schematics cluster.</li><li>English, publish date 2026-12-22.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-mobile-schematic-kaise-padhe-ts" data-runs="content" data-q="app/content/posts/mobile-schematic-kaise-padhe.ts guide: schematic (hindi) hindi version of the guide on reading a mobile phone schematic: designators, power rails, net names and page links. topic: reading schematics cluster; alternate of how-to-read-a-mobile-phone-schematic. hindi, publish date 2027-02-02, served at /hi/blog/.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>mobile-schematic-kaise-padhe.ts</code></header>
+  <h3>Guide: schematic (Hindi)</h3>
+  <p class="purpose">Hindi version of the guide on reading a mobile phone schematic: designators, power rails, net names and page links.</p>
+  <details><summary>Details</summary><ul><li>Topic: reading schematics cluster; alternate of how-to-read-a-mobile-phone-schematic.</li><li>Hindi, publish date 2027-02-02, served at /hi/blog/.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-mobile-schematic-software-india-compared-ts" data-runs="content" data-q="app/content/posts/mobile-schematic-software-india-compared.ts guide: schematic tools compared pillar blog guide comparing xinzhizao, zxw, borneo, jc drawing and schemax on price, library size and how each is bought in india. topic: choosing a tool cluster, pillar; many dated sources listed for prices. english, publish date 2027-01-24; prices noted as checked december 2026. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>mobile-schematic-software-india-compared.ts</code></header>
+  <h3>Guide: schematic tools compared</h3>
+  <p class="purpose">Pillar blog guide comparing XinZhiZao, ZXW, Borneo, JC Drawing and Schemax on price, library size and how each is bought in India.</p>
+  <details><summary>Details</summary><ul><li>Topic: choosing a tool cluster, pillar; many dated sources listed for prices.</li><li>English, publish date 2027-01-24; prices noted as checked December 2026.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-open-xzz-pcb-boardview-file-on-windows-ts" data-runs="content" data-q="app/content/posts/open-xzz-pcb-boardview-file-on-windows.ts guide: opening xzz .pcb files pillar blog guide on why windows cannot open xzz .pcb boardview files and how to open boards from the schemax library instead. topic: board files and library cluster, pillar; includes a troubleshooting table. english, publish date 2026-12-17.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>open-xzz-pcb-boardview-file-on-windows.ts</code></header>
+  <h3>Guide: opening XZZ .pcb files</h3>
+  <p class="purpose">Pillar blog guide on why Windows cannot open XZZ .pcb boardview files and how to open boards from the Schemax library instead.</p>
+  <details><summary>Details</summary><ul><li>Topic: board files and library cluster, pillar; includes a troubleshooting table.</li><li>English, publish date 2026-12-17.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-schematic-to-board-cross-search-ts" data-runs="content" data-q="app/content/posts/schematic-to-board-cross-search.ts guide: cross-search blog guide on putting the schematic and board side by side in schemax and double-clicking names to jump between them. topic: diagnosis methods cluster. english, publish date 2026-12-26. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>schematic-to-board-cross-search.ts</code></header>
+  <h3>Guide: cross-search</h3>
+  <p class="purpose">Blog guide on putting the schematic and board side by side in Schemax and double-clicking names to jump between them.</p>
+  <details><summary>Details</summary><ul><li>Topic: diagnosis methods cluster.</li><li>English, publish date 2026-12-26.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-schemax-download-and-setup-ts" data-runs="content" data-q="app/content/posts/schemax-download-and-setup.ts guide: download and setup pillar blog guide on schemax system requirements, checking the installer sha256, creating an account in the app, paying, and hwid reset. topic: using schemax cluster, pillar. english, publish date 2026-12-06. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>schemax-download-and-setup.ts</code></header>
+  <h3>Guide: download and setup</h3>
+  <p class="purpose">Pillar blog guide on Schemax system requirements, checking the installer SHA256, creating an account in the app, paying, and HWID Reset.</p>
+  <details><summary>Details</summary><ul><li>Topic: using Schemax cluster, pillar.</li><li>English, publish date 2026-12-06.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-trace-under-shields-layers-board-photo-ts" data-runs="content" data-q="app/content/posts/trace-under-shields-layers-board-photo.ts guide: tracing under shields blog guide on planning work under a metal shield using net highlight, airwires, copper layers and the board photo overlay before removing it. topic: diagnosis methods cluster. english, publish date 2027-02-12. title up to 70 characters, google title up to 60 (with ' | schemax')">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>trace-under-shields-layers-board-photo.ts</code></header>
+  <h3>Guide: tracing under shields</h3>
+  <p class="purpose">Blog guide on planning work under a metal shield using net highlight, airwires, copper layers and the board photo overlay before removing it.</p>
+  <details><summary>Details</summary><ul><li>Topic: diagnosis methods cluster.</li><li>English, publish date 2027-02-12.</li><li>Title up to 70 characters, Google title up to 60 (with ' | Schemax')</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-uart-terminal-boot-log-basics-ts" data-runs="content" data-q="app/content/posts/uart-terminal-boot-log-basics.ts guide: uart boot logs blog guide on wiring a usb-to-uart adapter to a phone board and reading its boot log in schemax's uart terminal. topic: panic logs and uart cluster. english, publish date 2027-02-26.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>uart-terminal-boot-log-basics.ts</code></header>
+  <h3>Guide: UART boot logs</h3>
+  <p class="purpose">Blog guide on wiring a USB-to-UART adapter to a phone board and reading its boot log in Schemax's UART Terminal.</p>
+  <details><summary>Details</summary><ul><li>Topic: panic logs and UART cluster.</li><li>English, publish date 2027-02-26.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article>
+<article class="card" id="f-app-content-posts-why-pdf-schematics-go-out-of-date-ts" data-runs="content" data-q="app/content/posts/why-pdf-schematics-go-out-of-date.ts guide: stale pdf schematics blog guide on why saved pdf schematics fall behind board revisions and what opening files from a cloud library changes. topic: board files and library cluster. english, publish date 2027-01-29.">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">app/content/posts/</span>why-pdf-schematics-go-out-of-date.ts</code></header>
+  <h3>Guide: stale PDF schematics</h3>
+  <p class="purpose">Blog guide on why saved PDF schematics fall behind board revisions and what opening files from a cloud library changes.</p>
+  <details><summary>Details</summary><ul><li>Topic: board files and library cluster.</li><li>English, publish date 2027-01-29.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-app-content-types-ts">app/content/types.ts</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-api" data-group>
+  <div class="g-head"><span class="g-ico">⇄</span><div><h2>Blog API <small>2</small></h2><p>Database tables and the read-only JSON API.</p></div></div>
+  <div class="grid"><article class="card" id="f-api-index-php" data-runs="server" data-q="api/index.php blog json api the website's blog api: published posts as json for the build and the pages, and the views and likes the pages send. endpoints: get /api/health, /api/posts (?full=1 adds body, ?lang=en|hi), /api/posts/{slug}. only returns posts with status published (no scheduling); any non-get request gets 405. loads config.php from above public_html, or next to api/ for local testing. database errors are logged and return a 503 json message, never html. the list also gives each post's approximate word count (words), for the reading time post /api/posts/{slug}/view and /like: views and likes, from this website only (same origin, json) get /api/stats (every post) and /api/stats/{slug} admin posts: view_count / like_count (updated_at kept as it is); guide files: blog-stats/guides.json next to config.php not counted: bots and scripts, over 120 views or 30 likes an hour from one address; one like per browser">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">api/</span>index.php</code></header>
+  <h3>Blog JSON API</h3>
+  <p class="purpose">The website's blog API: published posts as JSON for the build and the pages, and the views and likes the pages send.</p>
+  <details><summary>Details</summary><ul><li>Endpoints: GET /api/health, /api/posts (?full=1 adds body, ?lang=en|hi), /api/posts/{slug}.</li><li>Only returns posts with status published (no scheduling); any non-GET request gets 405.</li><li>Loads config.php from above public_html, or next to api/ for local testing.</li><li>Database errors are logged and return a 503 JSON message, never HTML.</li><li>The list also gives each post's approximate word count (words), for the reading time</li><li>POST /api/posts/{slug}/view and /like: views and likes, from this website only (same Origin, JSON)</li><li>GET /api/stats (every post) and /api/stats/{slug}</li><li>Admin posts: view_count / like_count (updated_at kept as it is); guide files: blog-stats/guides.json next to config.php</li><li>Not counted: bots and scripts, over 120 views or 30 likes an hour from one address; one like per browser</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-api-schema-sql">api/schema.sql</a><a href="#f-config-sample-php">config.sample.php</a></div><div class="rel"><b>Used by</b><a href="#f-htaccess">.htaccess</a><a href="#f-app-content-db-map-ts">app/content/db-map.ts</a><a href="#f-app-content-stats-ts">app/content/stats.ts</a><a href="#f-scripts-php-router-php">scripts/php-router.php</a><a href="#f-scripts-php-server-mjs">scripts/php-server.mjs</a><a href="#f-scripts-pull-posts-mjs">scripts/pull-posts.mjs</a></div></footer>
+</article>
+<article class="card" id="f-api-schema-sql" data-runs="config" data-q="api/schema.sql blog database schema sql file that creates the two database tables the blog needs: admin (admin login) and blog_posts (the guides written in the admin). paste or import in phpmyadmin; create table if not exists makes re-running safe. admin table holds hashed passwords plus totp two-step login fields and backup codes. blog_posts has language en/hi, translation_slug, seo fields, category enum, cover image, draft/published status. works on mysql 5.7 (mamp) and mariadb (hostinger); utf8mb4 throughout.">
+  <header><span class="run run-config" title="Settings and schema files">Config</span><code class="path"><span class="dir">api/</span>schema.sql</code></header>
+  <h3>Blog database schema</h3>
+  <p class="purpose">SQL file that creates the two database tables the blog needs: admin (admin login) and blog_posts (the guides written in the admin).</p>
+  <details><summary>Details</summary><ul><li>Paste or import in phpMyAdmin; CREATE TABLE IF NOT EXISTS makes re-running safe.</li><li>admin table holds hashed passwords plus TOTP two-step login fields and backup codes.</li><li>blog_posts has language en/hi, translation_slug, SEO fields, category enum, cover image, draft/published status.</li><li>Works on MySQL 5.7 (MAMP) and MariaDB (Hostinger); utf8mb4 throughout.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-api-index-php">api/index.php</a><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-admin" data-group>
+  <div class="g-head"><span class="g-ico">⌂</span><div><h2>Admin pages <small>15</small></h2><p>The private /admin/ area: sign-in, dashboard, posts, studio, account.</p></div></div>
+  <div class="grid"><article class="card" id="f-admin-index-php" data-runs="server" data-q="admin/index.php dashboard the admin's home page: how many posts are published and how many are drafts, recently edited posts, drafts to finish, published posts that need fixing, and posts per category. old links like index.php?show=… are sent on to posts.php ‘needs attention’ lists published posts without cover, summary or seo description, or with a broken language link puts back uploads/.htaccess if it was deleted">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>index.php</code></header>
+  <h3>Dashboard</h3>
+  <p class="purpose">The admin's home page: how many posts are published and how many are drafts, recently edited posts, drafts to finish, published posts that need fixing, and posts per category.</p>
+  <details><summary>Details</summary><ul><li>Old links like index.php?show=… are sent on to posts.php</li><li>‘Needs attention’ lists published posts without cover, summary or SEO description, or with a broken language link</li><li>Puts back uploads/.htaccess if it was deleted</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a><a href="#f-admin-inc-layout-php">admin/inc/layout.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-posts-php" data-runs="server" data-q="admin/posts.php blog posts lists every post written in the admin with all / published / drafts tabs, search, filters, cover thumbnails, numbered pages and buttons to preview, open, edit or delete. search looks in title, subtitle, slug and tags; a number also finds the post with that id tick posts to delete several at once (sent to delete.php) page numbers with previous / next, ‘showing 1–15 of 42’, and a rows box (10, 15, 25 or 50 per page) called blog posts; the n8n box (settings, address, key, the four categories) sits next to add post a new n8n key is shown once in a popup views and likes of each published post">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>posts.php</code></header>
+  <h3>Blog posts</h3>
+  <p class="purpose">Lists every post written in the admin with All / Published / Drafts tabs, search, filters, cover thumbnails, numbered pages and buttons to preview, open, edit or delete.</p>
+  <details><summary>Details</summary><ul><li>Search looks in title, subtitle, slug and tags; a number also finds the post with that ID</li><li>Tick posts to delete several at once (sent to delete.php)</li><li>Page numbers with Previous / Next, ‘Showing 1–15 of 42’, and a Rows box (10, 15, 25 or 50 per page)</li><li>Called Blog posts; the n8n box (settings, address, key, the four categories) sits next to Add post</li><li>A new n8n key is shown once in a popup</li><li>Views and likes of each published post</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a><a href="#f-admin-delete-php">admin/delete.php</a><a href="#f-admin-assets-admin-js">admin/assets/admin.js</a></div></footer>
+</article>
+<article class="card" id="f-admin-post-php" data-runs="server" data-q="admin/post.php blog studio (post editor) writes a new post or edits one, with the same layout as the w2r editor: title, status, category, subtitle, cover, the tiptap editor, seo settings with a google preview. cover by upload or by the address of a picture already on this site no publish date: a post is a draft or published; the first publish sets the date delete, undo changes / clear form and save buttons stay at the bottom length guide under each field (title 40–70, excerpt 150–350, meta title 40–60 with ' | schemax', meta description 120–160, 3–8 keywords, 2–6 tags) length check under the editor: words, reading time, sections, long paragraphs and sentences, pictures cancel is red">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>post.php</code></header>
+  <h3>Blog studio (post editor)</h3>
+  <p class="purpose">Writes a new post or edits one, with the same layout as the W2R editor: title, status, category, subtitle, cover, the TipTap editor, SEO settings with a Google preview.</p>
+  <details><summary>Details</summary><ul><li>Cover by upload or by the address of a picture already on this site</li><li>No publish date: a post is a draft or published; the first publish sets the date</li><li>Delete, Undo changes / Clear form and Save buttons stay at the bottom</li><li>Length guide under each field (title 40–70, excerpt 150–350, meta title 40–60 with ' | Schemax', meta description 120–160, 3–8 keywords, 2–6 tags)</li><li>Length check under the editor: words, reading time, sections, long paragraphs and sentences, pictures</li><li>Cancel is red</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a><a href="#f-admin-assets-editor-js">admin/assets/editor.js</a><a href="#f-admin-assets-admin-js">admin/assets/admin.js</a><a href="#f-admin-upload-php">admin/upload.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-preview-php" data-runs="server" data-q="admin/preview.php post preview shows a saved post, drafts too, laid out like the blog page, so it can be read before it goes on the website. admin only and never indexed the body is cleaned again before it is shown cancel (or esc) closes the preview tab, or goes back to the editor or the list">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>preview.php</code></header>
+  <h3>Post preview</h3>
+  <p class="purpose">Shows a saved post, drafts too, laid out like the blog page, so it can be read before it goes on the website.</p>
+  <details><summary>Details</summary><ul><li>Admin only and never indexed</li><li>The body is cleaned again before it is shown</li><li>Cancel (or Esc) closes the preview tab, or goes back to the editor or the list</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a><a href="#f-admin-inc-html-php">admin/inc/html.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-account-php" data-runs="server" data-q="admin/account.php account account page: a profile banner (two-step login, backup codes, admin since, sign-out time), change password, and two-step login (qr code setup, backup codes, move to a new phone). until two-step login is on, this is the only page the admin can open new backup codes and ‘move to a new phone’ need a code from the app changing the password signs out every other browser cancel (two-step setup) is red">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>account.php</code></header>
+  <h3>Account</h3>
+  <p class="purpose">Account page: a profile banner (two-step login, backup codes, admin since, sign-out time), change password, and two-step login (QR code setup, backup codes, move to a new phone).</p>
+  <details><summary>Details</summary><ul><li>Until two-step login is on, this is the only page the admin can open</li><li>New backup codes and ‘move to a new phone’ need a code from the app</li><li>Changing the password signs out every other browser</li><li>Cancel (two-step setup) is red</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a><a href="#f-admin-inc-totp-php">admin/inc/totp.php</a><a href="#f-admin-assets-qrcode-js">admin/assets/qrcode.js</a></div></footer>
+</article>
+<article class="card" id="f-admin-login-php" data-runs="server" data-q="admin/login.php sign-in: password first sign-in step: username and password, with wrong-try limits per ip and per username. 5 wrong passwords lock that ip / account for 15 minutes goes to verify.php when two-step login is on new look: circuit-board panel, 'welcome back', fields with icons; titled schemax schematics admin wrong password: error popup">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>login.php</code></header>
+  <h3>Sign-in: password</h3>
+  <p class="purpose">First sign-in step: username and password, with wrong-try limits per IP and per username.</p>
+  <details><summary>Details</summary><ul><li>5 wrong passwords lock that IP / account for 15 minutes</li><li>Goes to verify.php when two-step login is on</li><li>New look: circuit-board panel, 'Welcome back', fields with icons; titled Schemax Schematics Admin</li><li>Wrong password: error popup</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a><a href="#f-admin-inc-layout-php">admin/inc/layout.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-verify-php" data-runs="server" data-q="admin/verify.php sign-in: code second sign-in step: the 6-digit code from the authenticator app, or a one-time backup code. 5 minutes to type the code after the password (countdown on the page) six digits send the form by themselves">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>verify.php</code></header>
+  <h3>Sign-in: code</h3>
+  <p class="purpose">Second sign-in step: the 6-digit code from the authenticator app, or a one-time backup code.</p>
+  <details><summary>Details</summary><ul><li>5 minutes to type the code after the password (countdown on the page)</li><li>Six digits send the form by themselves</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a><a href="#f-admin-inc-totp-php">admin/inc/totp.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-setup-php" data-runs="server" data-q="admin/setup.php first admin creates the first admin account; it only works while setup_key is in config.php and no admin exists. remove setup_key from config.php afterwards">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>setup.php</code></header>
+  <h3>First admin</h3>
+  <p class="purpose">Creates the first admin account; it only works while setup_key is in config.php and no admin exists.</p>
+  <details><summary>Details</summary><ul><li>Remove setup_key from config.php afterwards</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-logout-php" data-runs="server" data-q="admin/logout.php sign out ends the admin session (post with the form token only). the sidebar's sign-out button posts here">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>logout.php</code></header>
+  <h3>Sign out</h3>
+  <p class="purpose">Ends the admin session (POST with the form token only).</p>
+  <details><summary>Details</summary><ul><li>The sidebar's sign-out button posts here</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-delete-php" data-runs="server" data-q="admin/delete.php delete posts deletes one post (from the editor or a row's bin button) or several ticked posts from the library. post with the form token only; at most 200 posts at once goes back to the same list page; pictures stay in /uploads/">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>delete.php</code></header>
+  <h3>Delete posts</h3>
+  <p class="purpose">Deletes one post (from the editor or a row's bin button) or several ticked posts from the library.</p>
+  <details><summary>Details</summary><ul><li>POST with the form token only; at most 200 posts at once</li><li>Goes back to the same list page; pictures stay in /uploads/</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a></div><div class="rel"><b>Used by</b><a href="#f-admin-posts-php">admin/posts.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-upload-php" data-runs="server" data-q="admin/upload.php picture upload receives pictures added in the editor (button, paste or drag) and answers with their address as json. checks the real file content: jpg, png, webp or gif only saves to /uploads/blog/yyyy/mm/ every picture is saved as webp">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>upload.php</code></header>
+  <h3>Picture upload</h3>
+  <p class="purpose">Receives pictures added in the editor (button, paste or drag) and answers with their address as JSON.</p>
+  <details><summary>Details</summary><ul><li>Checks the real file content: JPG, PNG, WebP or GIF only</li><li>Saves to /uploads/blog/YYYY/MM/</li><li>Every picture is saved as WebP</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a></div><div class="rel"><b>Used by</b><a href="#f-admin-post-php">admin/post.php</a><a href="#f-admin-src-editor-js">admin-src/editor.js</a></div></footer>
+</article>
+<article class="card" id="f-admin-n8n-php" data-runs="server" data-q="admin/n8n.php n8n address (new posts) n8n's http request node sends a new post here with the n8n key. the post gets the same checks and html cleaning as the editor, and is saved as a draft or published (as set in the n8n box). answers json. key in the x-api-key header (or authorization: bearer); no session, no form token json, or a form with a cover file (saved as webp) plain text becomes paragraphs; a slug already used gets -2, -3 … 10 wrong keys per 15 minutes from one ip; 30 posts per hour">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>n8n.php</code></header>
+  <h3>n8n address (new posts)</h3>
+  <p class="purpose">n8n's HTTP Request node sends a new post here with the n8n key. The post gets the same checks and HTML cleaning as the editor, and is saved as a draft or published (as set in the n8n box). Answers JSON.</p>
+  <details><summary>Details</summary><ul><li>Key in the X-Api-Key header (or Authorization: Bearer); no session, no form token</li><li>JSON, or a form with a cover file (saved as WebP)</li><li>Plain text becomes paragraphs; a slug already used gets -2, -3 …</li><li>10 wrong keys per 15 minutes from one IP; 30 posts per hour</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a><a href="#f-admin-inc-n8n-php">admin/inc/n8n.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-n8n-settings-php" data-runs="server" data-q="admin/n8n-settings.php save the n8n box post from the n8n box on the blog posts page: turns n8n on or off, sets the category and status of n8n posts, and makes a new key (shown once). a new key stops the old one at once turning n8n on without a key makes one">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>n8n-settings.php</code></header>
+  <h3>Save the n8n box</h3>
+  <p class="purpose">POST from the n8n box on the Blog posts page: turns n8n on or off, sets the category and status of n8n posts, and makes a new key (shown once).</p>
+  <details><summary>Details</summary><ul><li>A new key stops the old one at once</li><li>Turning n8n on without a key makes one</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a><a href="#f-admin-inc-n8n-php">admin/inc/n8n.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-htaccess" data-runs="server" data-q="admin/.htaccess admin folder rules apache rules for the admin folder: no folder listing, index.php as home page, never indexed by search engines. has an optional line to allow only your own ip address">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/</span>.htaccess</code></header>
+  <h3>Admin folder rules</h3>
+  <p class="purpose">Apache rules for the admin folder: no folder listing, index.php as home page, never indexed by search engines.</p>
+  <details><summary>Details</summary><ul><li>Has an optional line to allow only your own IP address</li></ul></details>
+  
+</article>
+<article class="card" id="f-admin-readme-md" data-runs="content" data-q="admin/readme.md admin guide how the admin works: pages, writing a post, the editor, files and security in short. blocked from the web by .htaccess like every .md file">
+  <header><span class="run run-content" title="Text, guides and documents">Content</span><code class="path"><span class="dir">admin/</span>README.md</code></header>
+  <h3>Admin guide</h3>
+  <p class="purpose">How the admin works: pages, writing a post, the editor, files and security in short.</p>
+  <details><summary>Details</summary><ul><li>Blocked from the web by .htaccess like every .md file</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-readme-md">README.md</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-engine" data-group>
+  <div class="g-head"><span class="g-ico">⛭</span><div><h2>Admin engine <small>8</small></h2><p>Shared PHP the admin pages load: config, security, posts, HTML cleaning.</p></div></div>
+  <div class="grid"><article class="card" id="f-admin-inc-htaccess" data-runs="server" data-q="admin/inc/.htaccess include folder lock blocks every direct web request to the admin's include files. the php files in inc/ are only loaded by the pages">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>.htaccess</code></header>
+  <h3>Include folder lock</h3>
+  <p class="purpose">Blocks every direct web request to the admin's include files.</p>
+  <details><summary>Details</summary><ul><li>The PHP files in inc/ are only loaded by the pages</li></ul></details>
+  
+</article>
+<article class="card" id="f-admin-inc-bootstrap-php" data-runs="server" data-q="admin/inc/bootstrap.php admin foundation loaded first by every admin page: reads config.php, opens the database (pdo), starts the session, sends security headers and checks the form token. content-security-policy allows scripts from this site only csrf token + same-site origin check on every post signed out after 1 hour idle, 12 hours at most config_file(): where config.php is admin_hook: the n8n address skips the session and form token">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>bootstrap.php</code></header>
+  <h3>Admin foundation</h3>
+  <p class="purpose">Loaded first by every admin page: reads config.php, opens the database (PDO), starts the session, sends security headers and checks the form token.</p>
+  <details><summary>Details</summary><ul><li>Content-Security-Policy allows scripts from this site only</li><li>CSRF token + same-site Origin check on every POST</li><li>Signed out after 1 hour idle, 12 hours at most</li><li>config_file(): where config.php is</li><li>ADMIN_HOOK: the n8n address skips the session and form token</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-config-sample-php">config.sample.php</a></div><div class="rel"><b>Used by</b><a href="#f-admin-index-php">admin/index.php</a><a href="#f-admin-delete-php">admin/delete.php</a><a href="#f-admin-n8n-php">admin/n8n.php</a><a href="#f-admin-n8n-settings-php">admin/n8n-settings.php</a><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a><a href="#f-admin-inc-totp-php">admin/inc/totp.php</a><a href="#f-admin-inc-n8n-php">admin/inc/n8n.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-inc-auth-php" data-runs="server" data-q="admin/inc/auth.php admins and sign-in finds admins, checks passwords, counts wrong tries and moves a browser through the two sign-in steps. rate limits are small files in the admin data folder require_admin() guards every page">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>auth.php</code></header>
+  <h3>Admins and sign-in</h3>
+  <p class="purpose">Finds admins, checks passwords, counts wrong tries and moves a browser through the two sign-in steps.</p>
+  <details><summary>Details</summary><ul><li>Rate limits are small files in the admin data folder</li><li>require_admin() guards every page</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a><a href="#f-admin-inc-totp-php">admin/inc/totp.php</a></div><div class="rel"><b>Used by</b><a href="#f-admin-account-php">admin/account.php</a><a href="#f-admin-login-php">admin/login.php</a><a href="#f-admin-verify-php">admin/verify.php</a><a href="#f-admin-setup-php">admin/setup.php</a><a href="#f-admin-logout-php">admin/logout.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-inc-totp-php" data-runs="server" data-q="admin/inc/totp.php authenticator codes makes and checks the 6-digit authenticator codes (rfc 6238) and the backup codes; keeps the key encrypted. the key is encrypted with app_key (aes-256-gcm) each code works once (replay blocked)">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>totp.php</code></header>
+  <h3>Authenticator codes</h3>
+  <p class="purpose">Makes and checks the 6-digit authenticator codes (RFC 6238) and the backup codes; keeps the key encrypted.</p>
+  <details><summary>Details</summary><ul><li>The key is encrypted with app_key (AES-256-GCM)</li><li>Each code works once (replay blocked)</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a></div><div class="rel"><b>Used by</b><a href="#f-admin-account-php">admin/account.php</a><a href="#f-admin-verify-php">admin/verify.php</a><a href="#f-admin-inc-auth-php">admin/inc/auth.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-inc-posts-php" data-runs="server" data-q="admin/inc/posts.php post rules everything about a post: categories and languages, draft or published, reading the form, saving to the database and storing pictures. live_sql: a post is on the website when status = published (no scheduling) picture_path_from_url() accepts only pictures of this site for the cover image_check() / image_store() validate and save uploads pictures of any readable type (jpg, png, gif, bmp, avif, webp) are saved as webp; sideways photos turned upright; over 2400 px made smaller post_title_suffix ' | schemax': the google preview uses the blog's real title ending">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>posts.php</code></header>
+  <h3>Post rules</h3>
+  <p class="purpose">Everything about a post: categories and languages, draft or published, reading the form, saving to the database and storing pictures.</p>
+  <details><summary>Details</summary><ul><li>LIVE_SQL: a post is on the website when status = published (no scheduling)</li><li>picture_path_from_url() accepts only pictures of this site for the cover</li><li>image_check() / image_store() validate and save uploads</li><li>Pictures of any readable type (JPG, PNG, GIF, BMP, AVIF, WebP) are saved as WebP; sideways photos turned upright; over 2400 px made smaller</li><li>POST_TITLE_SUFFIX ' | Schemax': the Google preview uses the blog's real title ending</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-html-php">admin/inc/html.php</a><a href="#f-api-schema-sql">api/schema.sql</a></div><div class="rel"><b>Used by</b><a href="#f-admin-index-php">admin/index.php</a><a href="#f-admin-posts-php">admin/posts.php</a><a href="#f-admin-post-php">admin/post.php</a><a href="#f-admin-preview-php">admin/preview.php</a><a href="#f-admin-upload-php">admin/upload.php</a><a href="#f-admin-n8n-php">admin/n8n.php</a><a href="#f-admin-n8n-settings-php">admin/n8n-settings.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-inc-n8n-php" data-runs="server" data-q="admin/inc/n8n.php n8n settings and key reads and writes the n8n settings in admin-settings.json next to config.php (outside public_html), so the database tables stay as they are. keeps only a sha-256 hash of the key. n8n_settings() / n8n_save() n8n_new_key(): sxn8n_ + 48 random hex characters n8n_free_slug(): adds -2, -3 … to a used address">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>n8n.php</code></header>
+  <h3>n8n settings and key</h3>
+  <p class="purpose">Reads and writes the n8n settings in admin-settings.json next to config.php (outside public_html), so the database tables stay as they are. Keeps only a SHA-256 hash of the key.</p>
+  <details><summary>Details</summary><ul><li>n8n_settings() / n8n_save()</li><li>n8n_new_key(): sxn8n_ + 48 random hex characters</li><li>n8n_free_slug(): adds -2, -3 … to a used address</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-inc-bootstrap-php">admin/inc/bootstrap.php</a></div><div class="rel"><b>Used by</b><a href="#f-admin-n8n-php">admin/n8n.php</a><a href="#f-admin-n8n-settings-php">admin/n8n-settings.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-inc-html-php" data-runs="server" data-q="admin/inc/html.php html cleaner cleans the post body before it is saved so only article markup reaches the public blog: no scripts, no event attributes, no unsafe links. inline styles kept: text-align, text colour, highlight colour (plain colour values only) pictures must be files of this site (/uploads/…); pictures of other sites are removed keeps check lists (data-type, data-checked); h1 → h2, h5/h6 → h4; empty headings removed unknown wrappers (div, span without colour…) are unwrapped">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>html.php</code></header>
+  <h3>HTML cleaner</h3>
+  <p class="purpose">Cleans the post body before it is saved so only article markup reaches the public blog: no scripts, no event attributes, no unsafe links.</p>
+  <details><summary>Details</summary><ul><li>Inline styles kept: text-align, text colour, highlight colour (plain colour values only)</li><li>Pictures must be files of this site (/uploads/…); pictures of other sites are removed</li><li>Keeps check lists (data-type, data-checked); H1 → H2, H5/H6 → H4; empty headings removed</li><li>Unknown wrappers (div, span without colour…) are unwrapped</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-admin-preview-php">admin/preview.php</a><a href="#f-admin-inc-posts-php">admin/inc/posts.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-inc-layout-php" data-runs="server" data-q="admin/inc/layout.php page frames and icons draws the shared parts of every admin page: the dark sidebar menu, the page title block, sign-in frame, icons and small helpers. page_start() / page_end() wrap the signed-in pages; auth_start() the sign-in pages icon() draws inline svg icons (nothing for the csp to block) time_ago() and short_number() format dates and counts notice(): success / note / error message as a popup; form errors too admin name: schemax schematics admin tab icon: the schemax logo (assets/favicon.png)">
+  <header><span class="run run-server" title="Runs on Hostinger (PHP / Apache)">Server</span><code class="path"><span class="dir">admin/inc/</span>layout.php</code></header>
+  <h3>Page frames and icons</h3>
+  <p class="purpose">Draws the shared parts of every admin page: the dark sidebar menu, the page title block, sign-in frame, icons and small helpers.</p>
+  <details><summary>Details</summary><ul><li>page_start() / page_end() wrap the signed-in pages; auth_start() the sign-in pages</li><li>icon() draws inline SVG icons (nothing for the CSP to block)</li><li>time_ago() and short_number() format dates and counts</li><li>notice(): success / note / error message as a popup; form errors too</li><li>Admin name: Schemax Schematics Admin</li><li>Tab icon: the Schemax logo (assets/favicon.png)</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-assets-admin-css">admin/assets/admin.css</a><a href="#f-admin-assets-admin-js">admin/assets/admin.js</a></div><div class="rel"><b>Used by</b><a href="#f-admin-index-php">admin/index.php</a><a href="#f-admin-login-php">admin/login.php</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-adminui" data-group>
+  <div class="g-head"><span class="g-ico">◩</span><div><h2>Admin design &amp; editor <small>5</small></h2><p>The admin look, its scripts and the TipTap post editor.</p></div></div>
+  <div class="grid"><article class="card" id="f-admin-assets-admin-css" data-runs="browser" data-q="admin/assets/admin.css admin design the whole look of the admin: colours, sidebar, cards, forms, chips, posts table, blog studio, editor (te-*), account, dashboard and sign-in pages. sidebar on screens 961 px and wider, a top bar below that editor classes te-* copy the w2r editor look (dark by default) darker outlines; popup, sign-in page and n8n box styles slim teal scrollbar everywhere; red .btn.cancel; length guide styles">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">admin/assets/</span>admin.css</code></header>
+  <h3>Admin design</h3>
+  <p class="purpose">The whole look of the admin: colours, sidebar, cards, forms, chips, posts table, blog studio, editor (te-*), account, dashboard and sign-in pages.</p>
+  <details><summary>Details</summary><ul><li>Sidebar on screens 961 px and wider, a top bar below that</li><li>Editor classes te-* copy the W2R editor look (dark by default)</li><li>Darker outlines; popup, sign-in page and n8n box styles</li><li>Slim teal scrollbar everywhere; red .btn.cancel; length guide styles</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-admin-inc-layout-php">admin/inc/layout.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-assets-admin-js" data-runs="browser" data-q="admin/assets/admin.js admin helpers small scripts for the admin pages: password show/hide, code auto-send, countdown, qr code, backup code copy, posts bulk select and the blog studio helpers. blog studio: cover upload/url with thumbnail, seo fields from the title, google preview, undo changes buttons and forms with data-confirm ask before deleting opens messages as modal popups; 'are you sure?' popups instead of the browser's confirm box copy buttons, the n8n drop-down, preview cancel length guides (data-len) and the post's length check cancel in 'are you sure?' popups is red">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">admin/assets/</span>admin.js</code></header>
+  <h3>Admin helpers</h3>
+  <p class="purpose">Small scripts for the admin pages: password Show/Hide, code auto-send, countdown, QR code, backup code copy, posts bulk select and the blog studio helpers.</p>
+  <details><summary>Details</summary><ul><li>Blog studio: cover Upload/URL with thumbnail, SEO fields from the title, Google preview, Undo changes</li><li>Buttons and forms with data-confirm ask before deleting</li><li>Opens messages as modal popups; 'Are you sure?' popups instead of the browser's confirm box</li><li>Copy buttons, the n8n drop-down, preview Cancel</li><li>Length guides (data-len) and the post's length check</li><li>Cancel in 'Are you sure?' popups is red</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-assets-qrcode-js">admin/assets/qrcode.js</a><a href="#f-admin-assets-editor-js">admin/assets/editor.js</a></div><div class="rel"><b>Used by</b><a href="#f-admin-posts-php">admin/posts.php</a><a href="#f-admin-post-php">admin/post.php</a><a href="#f-admin-inc-layout-php">admin/inc/layout.php</a></div></footer>
+</article>
+<article class="card" id="f-admin-assets-editor-js" data-runs="browser" data-q="admin/assets/editor.js built post editor the tiptap editor bundled into one file for the admin (generated; do not edit by hand). made by npm run build:editor from admin-src/editor.js upload it with the admin folder">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">admin/assets/</span>editor.js</code></header>
+  <h3>Built post editor</h3>
+  <p class="purpose">The TipTap editor bundled into one file for the admin (generated; do not edit by hand).</p>
+  <details><summary>Details</summary><ul><li>Made by npm run build:editor from admin-src/editor.js</li><li>Upload it with the admin folder</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-src-editor-js">admin-src/editor.js</a></div><div class="rel"><b>Used by</b><a href="#f-admin-post-php">admin/post.php</a><a href="#f-admin-assets-admin-js">admin/assets/admin.js</a><a href="#f-scripts-build-editor-mjs">scripts/build-editor.mjs</a></div></footer>
+</article>
+<article class="card" id="f-admin-assets-qrcode-js" data-runs="browser" data-q="admin/assets/qrcode.js qr code library draws the qr code the authenticator app scans during two-step login setup (mit licence, kept in the site so the key never leaves the page). loaded only on the account page when needed">
+  <header><span class="run run-browser" title="Runs in the visitor's or admin's browser">Browser</span><code class="path"><span class="dir">admin/assets/</span>qrcode.js</code></header>
+  <h3>QR code library</h3>
+  <p class="purpose">Draws the QR code the authenticator app scans during two-step login setup (MIT licence, kept in the site so the key never leaves the page).</p>
+  <details><summary>Details</summary><ul><li>Loaded only on the Account page when needed</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-admin-account-php">admin/account.php</a><a href="#f-admin-assets-admin-js">admin/assets/admin.js</a></div></footer>
+</article>
+<article class="card" id="f-admin-src-editor-js" data-runs="build" data-q="admin-src/editor.js post editor source source of the blog studio editor: tiptap with the w2r toolbar (headings, marks, lists, check lists, alignment, colours, highlight, links, pictures, tables, dark/light). turns textarea[data-editor] into the editor and keeps the html in it for the form pictures upload to admin/upload.php (button, paste or drag); a paste loses other sites' colours and pictures word count and reading time under the editor messages (upload failed, link, pasted pictures) in the admin's popup">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">admin-src/</span>editor.js</code></header>
+  <h3>Post editor source</h3>
+  <p class="purpose">Source of the blog studio editor: TipTap with the W2R toolbar (headings, marks, lists, check lists, alignment, colours, highlight, links, pictures, tables, dark/light).</p>
+  <details><summary>Details</summary><ul><li>Turns textarea[data-editor] into the editor and keeps the HTML in it for the form</li><li>Pictures upload to admin/upload.php (button, paste or drag); a paste loses other sites' colours and pictures</li><li>Word count and reading time under the editor</li><li>Messages (upload failed, link, pasted pictures) in the admin's popup</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-upload-php">admin/upload.php</a><a href="#f-scripts-build-editor-mjs">scripts/build-editor.mjs</a></div><div class="rel"><b>Used by</b><a href="#f-admin-assets-editor-js">admin/assets/editor.js</a><a href="#f-scripts-build-editor-mjs">scripts/build-editor.mjs</a></div></footer>
+</article></div>
+</section>
+<section class="group" id="g-scripts" data-group>
+  <div class="g-head"><span class="g-ico">▶</span><div><h2>Build &amp; local scripts <small>5</small></h2><p>Node scripts run by npm commands.</p></div></div>
+  <div class="grid"><article class="card" id="f-scripts-php-router-php" data-runs="local-tool" data-q="scripts/php-router.php local php server router router script for php's built-in server so the local test setup behaves like hostinger: admin, api, uploads and the built website on one address. routes /admin and /api to php, /uploads to pictures, everything else to build/client. blocks config, admin/inc, scripts, dotfiles and .sql/.md/.log files with 403, like .htaccess. shows a friendly note if the site is not built or a new post needs a rebuild. local only; never upload this file to the server. a blog address not in the build gets the spa page, like .htaccess (the post loads from the api)">
+  <header><span class="run run-local-tool" title="Run on your own computer only">Local tool</span><code class="path"><span class="dir">scripts/</span>php-router.php</code></header>
+  <h3>Local PHP server router</h3>
+  <p class="purpose">Router script for PHP's built-in server so the local test setup behaves like Hostinger: admin, API, uploads and the built website on one address.</p>
+  <details><summary>Details</summary><ul><li>Routes /admin and /api to PHP, /uploads to pictures, everything else to build/client.</li><li>Blocks config, admin/inc, scripts, dotfiles and .sql/.md/.log files with 403, like .htaccess.</li><li>Shows a friendly note if the site is not built or a new post needs a rebuild.</li><li>Local only; never upload this file to the server.</li><li>A blog address not in the build gets the SPA page, like .htaccess (the post loads from the API)</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-api-index-php">api/index.php</a></div><div class="rel"><b>Used by</b><a href="#f-scripts-php-server-mjs">scripts/php-server.mjs</a></div></footer>
+</article>
+<article class="card" id="f-scripts-php-server-mjs" data-runs="local-tool" data-q="scripts/php-server.mjs local admin server launcher node script behind `npm run admin` that starts php's built-in server with the router, checks the database, and opens the admin in the browser. picks php from php_bin, else mamp's newest php 8, else php on path. turns off zlib.output_compression to avoid empty replies for css/js/images. polls /api/health and prints whether the database is connected; needs mamp mysql running. options: port env var for another port, --no-open to skip opening the browser.">
+  <header><span class="run run-local-tool" title="Run on your own computer only">Local tool</span><code class="path"><span class="dir">scripts/</span>php-server.mjs</code></header>
+  <h3>Local admin server launcher</h3>
+  <p class="purpose">Node script behind `npm run admin` that starts PHP's built-in server with the router, checks the database, and opens the admin in the browser.</p>
+  <details><summary>Details</summary><ul><li>Picks PHP from PHP_BIN, else MAMP's newest PHP 8, else php on PATH.</li><li>Turns off zlib.output_compression to avoid empty replies for CSS/JS/images.</li><li>Polls /api/health and prints whether the database is connected; needs MAMP MySQL running.</li><li>Options: PORT env var for another port, --no-open to skip opening the browser.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-scripts-php-router-php">scripts/php-router.php</a><a href="#f-api-index-php">api/index.php</a></div><div class="rel"><b>Used by</b><a href="#f-package-json">package.json</a></div></footer>
+</article>
+<article class="card" id="f-scripts-pull-posts-mjs" data-runs="build" data-q="scripts/pull-posts.mjs pull admin posts before build runs before the react router build and saves live admin posts from the blog api into app/content/db-posts.json so they become pre-rendered pages. default api is the live site; --local or blog_api env var picks another one. if the api fails, reuses the saved copy only when it came from the same api. a local test copy is deleted rather than shipped to the real site. --strict (npm run posts:pull) stops with an error instead of continuing.">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">scripts/</span>pull-posts.mjs</code></header>
+  <h3>Pull admin posts before build</h3>
+  <p class="purpose">Runs before the React Router build and saves live admin posts from the blog API into app/content/db-posts.json so they become pre-rendered pages.</p>
+  <details><summary>Details</summary><ul><li>Default API is the live site; --local or BLOG_API env var picks another one.</li><li>If the API fails, reuses the saved copy only when it came from the same API.</li><li>A local test copy is deleted rather than shipped to the real site.</li><li>--strict (npm run posts:pull) stops with an error instead of continuing.</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-api-index-php">api/index.php</a><span>app/content/db-posts.json</span></div><div class="rel"><b>Used by</b><a href="#f-package-json">package.json</a><a href="#f-gitignore">.gitignore</a></div></footer>
+</article>
+<article class="card" id="f-scripts-sitemap-mjs" data-runs="build" data-q="scripts/sitemap.mjs sitemap and rss generator runs after the build, scans the pre-rendered pages in build/client and writes sitemap.xml and blog/rss.xml. skips the 404 page, the assets folder and any page marked noindex. lastmod only where a guide states a modified date; the blog index uses the newest guide date. rss lists article pages newest first, using title, description and published date from meta tags. throws an error if build/client does not exist yet.">
+  <header><span class="run run-build" title="Used while npm run build makes the static site">Build</span><code class="path"><span class="dir">scripts/</span>sitemap.mjs</code></header>
+  <h3>Sitemap and RSS generator</h3>
+  <p class="purpose">Runs after the build, scans the pre-rendered pages in build/client and writes sitemap.xml and blog/rss.xml.</p>
+  <details><summary>Details</summary><ul><li>Skips the 404 page, the assets folder and any page marked noindex.</li><li>lastmod only where a guide states a modified date; the blog index uses the newest guide date.</li><li>RSS lists article pages newest first, using title, description and published date from meta tags.</li><li>Throws an error if build/client does not exist yet.</li></ul></details>
+  <footer><div class="rel"><b>Used by</b><a href="#f-package-json">package.json</a><a href="#f-public-robots-txt">public/robots.txt</a></div></footer>
+</article>
+<article class="card" id="f-scripts-build-editor-mjs" data-runs="local-tool" data-q="scripts/build-editor.mjs editor bundler npm run build:editor: bundles admin-src/editor.js and tiptap with esbuild into admin/assets/editor.js. minified, one file, no cdn needed">
+  <header><span class="run run-local-tool" title="Run on your own computer only">Local tool</span><code class="path"><span class="dir">scripts/</span>build-editor.mjs</code></header>
+  <h3>Editor bundler</h3>
+  <p class="purpose">npm run build:editor: bundles admin-src/editor.js and TipTap with esbuild into admin/assets/editor.js.</p>
+  <details><summary>Details</summary><ul><li>Minified, one file, no CDN needed</li></ul></details>
+  <footer><div class="rel"><b>Uses</b><a href="#f-admin-src-editor-js">admin-src/editor.js</a><a href="#f-admin-assets-editor-js">admin/assets/editor.js</a></div><div class="rel"><b>Used by</b><a href="#f-admin-src-editor-js">admin-src/editor.js</a></div></footer>
+</article></div>
+</section>
+  <p class="empty" id="empty">No file matches.</p>
+  </main>
+</div>
+<p class="foot wrap">Local reference page: keep it with the project, do not upload it to the website. Generated files (build/, node_modules/, app/content/db-posts.json) are not listed.</p>
+<script>
+(function(){
+  var q=document.getElementById('q'),cards=[].slice.call(document.querySelectorAll('.card')),groups=[].slice.call(document.querySelectorAll('[data-group]')),
+      btns=[].slice.call(document.querySelectorAll('.legend button')),empty=document.getElementById('empty');
+  function apply(){
+    var t=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),on={},shown=0;
+    btns.forEach(function(b){on[b.dataset.run]=b.getAttribute('aria-pressed')==='true'});
+    cards.forEach(function(c){var ok=on[c.dataset.runs]!==false&&t.every(function(w){return c.dataset.q.indexOf(w)>-1});c.hidden=!ok;if(ok)shown++});
+    groups.forEach(function(g){g.hidden=!g.querySelector('.card:not([hidden])')});
+    empty.style.display=shown?'none':'block';
+  }
+  q.addEventListener('input',apply);
+  btns.forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');apply()})});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+})();
+</script>
+</body>
+</html>

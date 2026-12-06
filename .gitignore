@@ -7,9 +7,16 @@
 /build/
 
 config.php
+admin-settings.json
+# View and like counts of the guide files, and the like markers (made by api/index.php next to config.php)
+blog-stats/
 .env
 
 # Local tool and npm caches
 .npm-cache/
 .agents/
 *.log
+
+# Blog posts saved from the API at build time, and pictures uploaded in the admin (local testing)
+app/content/db-posts.json
+/uploads/

@@ -97,6 +97,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="wrap py-24">
+      {/* React puts these in <head>: an error page (e.g. a blog address with no post) is never indexed. */}
+      <title>{`${message} | Schemax`}</title>
+      <meta name="robots" content="noindex" />
       <h1 className="text-4xl font-bold">{message}</h1>
       <p className="mt-3 text-muted">{details}</p>
       <a href={asset("/")} className="btn btn-dark mt-8">Back to home</a>

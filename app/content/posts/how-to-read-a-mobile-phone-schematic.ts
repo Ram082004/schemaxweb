@@ -3,8 +3,8 @@ import type { Post } from "../types";
 export default {
   slug: "how-to-read-a-mobile-phone-schematic",
   lang: "en",
-  title: "How to read a mobile phone schematic: power rails, net names and page links",
-  seoTitle: "How to read a mobile phone schematic: rails and nets",
+  title: "How to read a mobile phone schematic: rails, nets and page links",
+  seoTitle: "How to read a mobile phone schematic: rails, nets",
   description:
     "Read a mobile phone schematic step by step: part designators, power rails like VBUS and VBAT, net names that join pages, and page links to follow any signal.",
   cluster: "read",

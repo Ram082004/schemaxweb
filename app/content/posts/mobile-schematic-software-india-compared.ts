@@ -3,9 +3,8 @@ import type { Post } from "../types";
 export default {
   slug: "mobile-schematic-software-india-compared",
   lang: "en",
-  title:
-    "Mobile schematic software in India compared: XinZhiZao, ZXW, Borneo, JC Drawing and Schemax (prices checked December 2026)",
-  seoTitle: "Mobile schematic software in India compared (Dec 2026)",
+  title: "Mobile schematic software in India: 5 tools compared (Dec 2026)",
+  seoTitle: "Schematic software in India compared (Dec 2026)",
   description:
     "XinZhiZao, ZXW, Borneo, JC Drawing and Schemax compared for Indian technicians: sourced prices checked December 2026, library strengths and how to buy each.",
   cluster: "choose",

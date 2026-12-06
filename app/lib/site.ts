@@ -106,6 +106,12 @@ type SeoInput = {
  */
 export const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/^\/+/, "");
 
+/**
+ * A picture uploaded in the admin (/uploads/blog/…). Those files live only on the real server, so the
+ * GitHub Pages preview loads them from the real domain.
+ */
+export const uploadUrl = (path: string) => (import.meta.env.BASE_URL === "/" ? path : SITE.url + path);
+
 export const absUrl = (path: string) =>
   /\.[a-z0-9]+$/i.test(path) ? SITE.url + path : SITE.url + (path === "/" ? "/" : `${path.replace(/\/$/, "")}/`);
 

@@ -181,7 +181,7 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
         </button>
       </div>
 
-      <nav aria-label="Full menu" className="flex flex-col justify-center px-[6vw] pb-10 pt-6 lg:pt-2.5">
+      <nav aria-label="Full menu" className="flex flex-col justify-start px-[6vw] pb-8 pt-8 lg:justify-center lg:pb-10 lg:pt-2.5">
         {MENU.map((m, k) => (
           <Link
             key={m.to}
@@ -192,9 +192,10 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
             onFocus={() => setI(k)}
             tabIndex={open ? 0 : -1}
             style={{ "--i": k } as React.CSSProperties}
-            className={`h5-link group flex w-max max-w-full items-baseline gap-[18px] py-0.5 text-[clamp(2.4rem,6vw,5.2rem)] font-bold leading-[1.1] tracking-[-0.045em] hover:text-white focus-visible:text-white ${i === k ? "text-white" : "text-teal-100/40"}`}
+            className={`h5-link group flex w-max max-w-full items-center gap-3 py-0.5 lg:items-baseline lg:gap-[18px] text-[clamp(2.4rem,6vw,5.2rem)] font-bold leading-[1.1] tracking-[-0.045em] hover:text-white focus-visible:text-white ${i === k ? "text-white" : "text-teal-100/40"}`}
           >
-            <small className="-translate-y-[2em] text-[.85rem] font-semibold tracking-[.06em] text-teal-400">{String(k + 1).padStart(2, "0")}</small>
+            {/* Fixed width + same-width digits: every word starts at the same place. Phones: number beside its word; desktop: raised. */}
+            <small className="w-7 shrink-0 text-[.85rem] font-semibold tabular-nums tracking-[.06em] text-teal-400 lg:-translate-y-[2em]">{String(k + 1).padStart(2, "0")}</small>
             {m.label}
             <span className={`text-[.5em] text-teal-400 transition ${i === k ? "opacity-100" : "-translate-x-2.5 opacity-0"}`}>→</span>
           </Link>

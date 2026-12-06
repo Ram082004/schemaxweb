@@ -50,4 +50,16 @@ export type Post = {
   video?: string;
   /** Board or model the steps were checked on. Leave out unless a technician really tested it. */
   tested?: string;
+
+  // Posts written in the admin (/admin/, stored in the database) have these instead:
+  /** The body as HTML (cleaned by the admin when saved). Replaces sections, mistakes and faq. */
+  html?: string;
+  /** Line under the title on the post page (instead of the description). */
+  subtitle?: string;
+  /** "On this page" entries: the H2 headings of `html`, which carry these ids. */
+  toc?: { id: string; label: string }[];
+  /** Uploaded cover picture (site path) and what it shows. Replaces the drawn cover. */
+  image?: { src: string; alt: string };
+  /** Category chosen in the admin, shown where guides show their topic. */
+  category?: string;
 };

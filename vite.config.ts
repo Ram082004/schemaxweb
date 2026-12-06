@@ -10,7 +10,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   server: {
-    // Dev only: forward /api/* to the local PHP server (php -S localhost:8000 -t .)
-    proxy: { "/api": "http://localhost:8000" },
+    // Dev only: forward the blog API and the admin's pictures to the local PHP server (npm run admin)
+    proxy: { "/api": "http://localhost:8000", "/uploads": "http://localhost:8000" },
   },
 });

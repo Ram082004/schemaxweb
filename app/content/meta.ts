@@ -15,6 +15,10 @@ export const CLUSTERS: Record<Cluster, { name: string; hi: string }> = {
 };
 export const CLUSTER_ORDER = Object.keys(CLUSTERS) as Cluster[];
 
+/** Filter key and label of a post's topic: a guide's topic, or the category chosen in the admin. */
+export const topicOf = (p: Pick<Post, "cluster" | "category">) =>
+  p.category ? { key: `cat:${p.category}`, name: p.category } : { key: p.cluster, name: CLUSTERS[p.cluster].name };
+
 export const fmtDate = (d: string, lang: "en" | "hi" = "en") =>
   new Date(`${d}T00:00:00`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -25,10 +29,13 @@ export type PostCard = {
   path: string;
   title: string;
   description: string;
-  cluster: Cluster;
+  /** Filter key and label of the topic (see topicOf). */
+  topic: string;
+  topicName: string;
   pillar: boolean;
   date: string;
   cover: Post["cover"];
+  image?: Post["image"];
   tag: string;
   mins: number;
   scheduled: boolean;

@@ -4,7 +4,7 @@ export default {
   slug: "iphone-panic-logs-explained",
   lang: "en",
   title: "iPhone panic logs explained: where to find them and how to read them",
-  seoTitle: "iPhone panic logs explained: where to find and read them",
+  seoTitle: "iPhone panic logs explained: find and read them",
   description:
     "Find iPhone panic logs in Analytics Data, read the panicString, compare several logs and use what they point to as a clue for where to measure on the board.",
   cluster: "panic",

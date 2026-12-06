@@ -98,6 +98,63 @@
   .btn-ghost { @apply border-white/35 text-white hover:bg-white/10; }
   .btn-line { @apply border border-line text-ink hover:bg-soft; }
 
+  /* Body of a post: the admin's HTML posts and the guide files' sections (Rich.tsx) share this reading style. */
+  .post-html { @apply text-[1.05rem] leading-[1.8] text-ink/85; counter-reset: sec; overflow-wrap: break-word; }
+  .post-html > * + * { @apply mt-5; }
+  .post-html > :first-child { @apply !mt-0; }
+  .post-html.lead-first > p:first-child { @apply text-[1.14rem] leading-[1.75] text-ink/90; }
+  /* Each H2 gets a numbered chip, like the sections of the guide files (.sec-num) */
+  .post-html h2 { @apply !mt-12 flex scroll-mt-24 items-start gap-3 text-[1.4rem] font-bold leading-snug tracking-tight text-ink min-[761px]:text-[1.6rem]; counter-increment: sec; }
+  .post-html > h2:first-child { @apply !mt-0; }
+  .post-html h2::before { content: counter(sec, decimal-leading-zero); }
+  .post-html h2::before, .sec-num { @apply mt-0.5 grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand-soft font-mono text-[.8rem] font-bold tracking-normal text-brand ring-1 ring-teal-400/30; }
+  .post-html h3 { @apply !mt-9 flex items-center gap-2.5 text-[1.16rem] font-semibold tracking-tight text-ink; }
+  .post-html h3::before { content: ""; @apply h-5 w-1 flex-none rounded-full bg-teal-400; }
+  .post-html h4 { @apply !mt-6 font-semibold text-ink; }
+  .post-html a { @apply font-medium text-brand underline decoration-teal-400/50 decoration-2 underline-offset-[3px] transition hover:decoration-teal-400; }
+  .post-html :is(strong, b) { @apply font-semibold text-ink; }
+  /* Lists: teal dots, and numbers in round chips */
+  .post-html ul { @apply grid gap-2.5; }
+  .post-html ul > li { @apply relative pl-7; }
+  .post-html ul > li::before { content: ""; @apply absolute left-1.5 top-[.72em] h-2 w-2 rounded-full bg-teal-400 ring-4 ring-teal-400/15; }
+  .post-html ol { @apply grid gap-3; counter-reset: step; }
+  .post-html ol > li { @apply relative pl-11; counter-increment: step; }
+  .post-html ol > li::before { content: counter(step); @apply absolute left-0 top-0.5 grid h-7 w-7 place-items-center rounded-full bg-[#042f2e] text-[.78rem] font-bold leading-none text-teal-300 dark:bg-teal-400 dark:text-teal-950; }
+  .post-html li > :is(ul, ol) { @apply mt-2.5; }
+  .post-html :is(li, th, td) > p { @apply m-0; }
+  .post-html li > p + p { @apply mt-2; }
+  /* Check lists from the admin editor: boxes, ticked when done */
+  .post-html ul[data-type="taskList"] > li { @apply pl-8; }
+  .post-html ul[data-type="taskList"] > li::before { content: ""; @apply left-0 top-[.36em] h-[1.1rem] w-[1.1rem] rounded-md border-2 border-teal-400 bg-surface ring-0; }
+  .post-html ul[data-type="taskList"] > li[data-checked="true"]::before { content: "✓"; @apply grid place-items-center bg-teal-400 text-[.72rem] font-extrabold leading-none text-teal-950; }
+  /* Quotes and notes: a soft card with a bulb */
+  .post-html :is(blockquote, .note) { @apply relative rounded-2xl border border-teal-400/35 bg-brand-soft/50 py-4 pl-14 pr-5 text-ink; }
+  .post-html :is(blockquote, .note)::before {
+    content: ""; @apply absolute left-4 top-[1.15rem] h-6 w-6 bg-teal-500;
+    -webkit-mask: var(--bulb) center / contain no-repeat; mask: var(--bulb) center / contain no-repeat;
+    --bulb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E");
+  }
+  .post-html :is(blockquote, .note) > * + * { @apply mt-2; }
+  /* Pictures */
+  .post-html img { @apply mx-auto block h-auto max-w-full rounded-2xl border border-line shadow-[0_18px_40px_-26px_rgb(var(--sx-shadow)/.55)]; }
+  .post-html figure { @apply !my-8; }
+  .post-html figcaption { @apply mt-2.5 text-center text-sm text-muted; }
+  /* Tables: dark header row, striped rows, scroll sideways on phones */
+  .post-html .table-wrap { @apply overflow-x-auto rounded-2xl border border-line bg-surface shadow-[0_12px_30px_-24px_rgb(var(--sx-shadow)/.5)]; }
+  .post-html table { @apply w-full min-w-[520px] text-left text-[.95rem] leading-relaxed [border-collapse:collapse]; }
+  .post-html :is(th, td) { @apply border-b border-line px-4 py-3 align-top; }
+  .post-html tr:last-child > :is(th, td) { @apply border-b-0; }
+  .post-html :is(thead th, tbody > tr:first-child > th:not([scope="row"])) { @apply border-b-0 bg-[#042f2e] font-semibold text-white dark:bg-teal-900/70; }
+  .post-html tbody th[scope="row"] { @apply font-semibold text-ink; }
+  .post-html tbody > tr:nth-child(even) > :is(td, th[scope="row"]) { @apply bg-soft/70; }
+  .post-html tbody > tr:hover > :is(td, th[scope="row"]) { @apply bg-brand-soft/40; }
+  /* Code */
+  .post-html :not(pre) > code { @apply rounded-md border border-line bg-soft px-1.5 py-0.5 font-mono text-[.86em] text-brand; }
+  .post-html pre { @apply overflow-x-auto rounded-2xl border border-teal-900/60 bg-[#031f1e] p-5 text-[.9rem] leading-relaxed text-teal-50; }
+  .post-html pre code { @apply bg-transparent p-0 text-inherit; }
+  .post-html hr { @apply !my-12 h-px border-0 bg-[linear-gradient(90deg,transparent,var(--sx-line)_20%,var(--sx-line)_80%,transparent)]; }
+  .post-html mark { @apply rounded-[4px] bg-amber-200/70 px-[.15em] text-ink dark:bg-amber-300/30; }
+
   /* Tinted band that fades in from and out to the page colour: no hard section edges. */
   .band { background: linear-gradient(to bottom, var(--sx-page), var(--sx-soft) 120px, var(--sx-soft) calc(100% - 120px), var(--sx-page)); }
 
@@ -163,6 +220,9 @@
 }
 
 /* ---- Blog design helpers ---- */
+/* Blog carousel (Spotlight.tsx): the active dot fills up while its post is shown */
+.sx-fill { animation-name: sx-fill; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes sx-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

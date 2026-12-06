@@ -1,0 +1,2 @@
+# PHP includes only: never opened from a browser.
+Require all denied

@@ -4,10 +4,14 @@ import type { Route } from "./+types/blog-post";
 import { Cover } from "~/components/blog/Cover";
 import { MiniCard } from "~/components/blog/Cards";
 import { Blocks, Inline } from "~/components/blog/Rich";
-import { CLUSTERS, fmtDate, postPath } from "~/content/meta";
+import { Icon } from "~/components/Icon";
+import { fmtDate, postPath, topicOf } from "~/content/meta";
 import { POSTS, findPost, readMins, related, toCard } from "~/content/posts.server";
+import { livePost, minsOf, textOf } from "~/content/db-map";
+import { fmtCount, usePostStats } from "~/content/stats";
+import type { Post } from "~/content/types";
 import { ogImage } from "~/content/og.server";
-import { PLANS, SITE, absUrl, seo } from "~/lib/site";
+import { PLANS, SITE, absUrl, seo, uploadUrl } from "~/lib/site";
 
 // One guide. English at /blog/<slug>/, Hindi at /hi/blog/<slug>/. Runs at build time (pre-rendered).
 export function loader({ params }: Route.LoaderArgs) {
@@ -20,12 +24,71 @@ export function loader({ params }: Route.LoaderArgs) {
   return {
     post,
     mins: readMins(post),
-    image: ogImage(post.slug),
+    // Share picture: the uploaded cover of an admin post, else public/blog/og/<slug>.png, else the default.
+    image: post.image?.src ?? ogImage(post.slug),
     twin: twin ? { path: postPath(twin), title: twin.title, lang: twin.lang } : null,
     newer: i > 0 ? toCard(line[i - 1]) : null,
     older: i < line.length - 1 ? toCard(line[i + 1]) : null,
     related: related(post).map(toCard),
   };
+}
+
+/**
+ * In the browser. A page from the build uses its saved data. A post published in the admin after the last
+ * build has no saved data: it is loaded from the blog API instead (the server sends such addresses to the
+ * SPA page, see .htaccess), so it shows at once. The next build makes it a full page for search engines.
+ */
+export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
+  try {
+    return await serverLoader();
+  } catch (e) {
+    const lang = params.lang === "hi" ? "hi" : "en";
+    const post = params.lang && params.lang !== "hi" ? null : await livePost(params.slug, lang);
+    if (!post) throw e;
+    return {
+      post,
+      mins: minsOf(`${post.answer} ${textOf(post.html ?? "")}`.split(" ").length, lang),
+      image: post.image?.src ?? SITE.ogImage,
+      twin: null,
+      newer: null,
+      older: null,
+      related: [],
+    } satisfies Awaited<ReturnType<typeof loader>>;
+  }
+}
+
+/**
+ * A post written in the admin as it is now: the page from the build shows the post as it was at build time, so
+ * after the page loads the current version is asked from the API and shown if it was changed since.
+ */
+function useFreshPost(built: Post, builtMins: number) {
+  const [fresh, setFresh] = useState<{ post: Post; mins: number } | null>(null);
+  useEffect(() => {
+    setFresh(null);
+    if (!built.html) return; // a guide file: it changes only with a build
+    let off = false;
+    livePost(built.slug, built.lang).then((p) => {
+      if (!off && p && JSON.stringify(p) !== JSON.stringify(built)) {
+        setFresh({ post: p, mins: minsOf(`${p.answer} ${textOf(p.html ?? "")}`.split(" ").length, p.lang) });
+      }
+    });
+    return () => {
+      off = true;
+    };
+  }, [built]);
+  return fresh ?? { post: built, mins: builtMins };
+}
+
+/** Shown while a post that is not in the build yet loads. */
+export function HydrateFallback() {
+  return (
+    <div className="wrap grid min-h-[50vh] place-items-center py-20 text-muted" role="status">
+      <span className="flex items-center gap-3">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" aria-hidden="true" />
+        Loading the guide…
+      </span>
+    </div>
+  );
 }
 
 const T = {
@@ -34,16 +97,20 @@ const T = {
     sources: "Sources", author: "About the author", team: "Schemax team", updated: "Updated", read: "min read", checked: "Checked on",
     bio: "Written by the team behind Schemax Schematics, the Windows app that puts schematics and boardviews side by side. Spotted a mistake or have a question? Tell us on WhatsApp.",
     next: "Try it in Schemax", nextText: "Download the app, create your account inside it, and pick a plan. Both plans have every feature. Pay inside the app by UPI or card; plans never renew by themselves.",
-    download: "Download for Windows", ask: "Ask on WhatsApp", newer: "Next guide", older: "Previous guide", keep: "Keep reading",
-    twin: "यह गाइड हिंदी में पढ़ें", wa: (t: string) => `Hi, I read "${t}" on the Schemax blog and have a question.`,
+    download: "Download for Windows", newer: "Next guide", older: "Previous guide", keep: "Keep reading",
+    twin: "यह गाइड हिंदी में पढ़ें",
+    views: "views", like: "Like this guide", unlike: "Take back your like", liked: "Thanks for the like!",
+    helpful: "Did this guide help you?", helpfulText: "Tap the heart. It tells us what to write next, and helps other technicians find it.",
   },
   hi: {
     answer: "छोटा जवाब", onPage: "इस गाइड में", video: "वीडियो देखें", mistakes: "आम गलतियाँ", faq: "अक्सर पूछे जाने वाले सवाल",
     sources: "स्रोत", author: "लेखक के बारे में", team: "Schemax टीम", updated: "अपडेट", read: "मिनट", checked: "जाँचा गया",
     bio: "यह गाइड Schemax Schematics की टीम ने लिखी है: Windows ऐप जिसमें schematic और boardview साथ-साथ खुलते हैं। कोई गलती दिखी या सवाल है? WhatsApp पर बताइए।",
     next: "Schemax में करके देखें", nextText: "ऐप डाउनलोड करें, ऐप के अंदर अपना अकाउंट बनाएँ और प्लान चुनें। दोनों प्लान में सारे फीचर हैं। पेमेंट ऐप के अंदर UPI या कार्ड से; प्लान अपने-आप रिन्यू नहीं होते।",
-    download: "Windows के लिए डाउनलोड करें", ask: "WhatsApp पर पूछें", newer: "अगली गाइड", older: "पिछली गाइड", keep: "और पढ़ें",
-    twin: "Read this guide in English", wa: (t: string) => `नमस्ते, मैंने Schemax ब्लॉग पर "${t}" पढ़ा, मेरा एक सवाल है।`,
+    download: "Windows के लिए डाउनलोड करें", newer: "अगली गाइड", older: "पिछली गाइड", keep: "और पढ़ें",
+    twin: "Read this guide in English",
+    views: "बार पढ़ी गई", like: "यह गाइड पसंद करें", unlike: "पसंद वापस लें", liked: "पसंद करने के लिए धन्यवाद!",
+    helpful: "क्या यह गाइड काम आई?", helpfulText: "दिल दबाइए: इससे हमें पता चलता है कि आगे क्या लिखें, और दूसरे टेक्नीशियन भी इसे ढूँढ पाते हैं।",
   },
 };
 
@@ -70,7 +137,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
       publisher: org,
       image: SITE.url + image,
       mainEntityOfPage: absUrl(path),
-      articleSection: CLUSTERS[post.cluster].name,
+      articleSection: topicOf(post).name,
     },
     {
       "@context": "https://schema.org",
@@ -106,51 +173,66 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
 };
 
 export default function BlogPost({ loaderData }: Route.ComponentProps) {
-  const { post, mins, twin, newer, older, related: more } = loaderData;
+  const { twin, newer, older, related: more } = loaderData;
+  const { post, mins } = useFreshPost(loaderData.post, loaderData.mins);
   const t = T[post.lang];
   const hi = post.lang === "hi" ? "hi" : undefined;
   // Spaced capitals suit English labels only; Hindi labels use the normal font.
   const label = hi ? "text-[.85rem] font-semibold" : "font-mono text-[11px] font-semibold uppercase tracking-[.14em]";
+  // Posts written in the admin have an HTML body; their H2s carry the ids s1, s2 … (see db-posts.server.ts).
   const toc = [
-    { id: "answer", label: t.answer },
-    ...post.sections.map((s, i) => ({ id: `s${i + 1}`, label: s.h })),
+    ...(post.answer ? [{ id: "answer", label: t.answer }] : []),
+    ...(post.html ? (post.toc ?? []) : post.sections.map((s, i) => ({ id: `s${i + 1}`, label: s.h }))),
     ...(post.video ? [{ id: "video", label: t.video }] : []),
-    { id: "mistakes", label: t.mistakes },
-    { id: "faq", label: t.faq },
+    ...(post.mistakes.length ? [{ id: "mistakes", label: t.mistakes }] : []),
+    ...(post.faq.length ? [{ id: "faq", label: t.faq }] : []),
   ];
   const active = useActive(toc.map((x) => x.id));
-  const wa = `${SITE.whatsapp}?text=${encodeURIComponent(t.wa(post.title))}`;
+  const stats = usePostStats(post.slug);
 
   return (
     <article lang={hi}>
       <Progress />
-      <header className="relative overflow-hidden rounded-b-[28px] bg-[#042f2e] pb-10 pt-7 text-white min-[761px]:rounded-b-[56px] min-[761px]:pb-14 min-[761px]:pt-10">
+      {/* Phones get a compact header (smaller title, two-line intro, low cover) so the post starts sooner. */}
+      <header className="relative overflow-hidden rounded-b-[28px] bg-[#042f2e] pb-7 pt-5 text-white min-[761px]:rounded-b-[56px] min-[761px]:pb-14 min-[761px]:pt-10">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(900px_420px_at_85%_0%,rgba(45,212,191,.22),transparent_65%)]" />
-        <div className="wrap relative grid items-center gap-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,.55fr)] lg:gap-12">
+        <div className="wrap relative grid items-center gap-5 min-[761px]:gap-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,.55fr)] lg:gap-12">
           <div>
-            <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[.86rem] text-teal-200/80" lang="en">
-              <Link to="/blog" className="transition hover:text-teal-300">← Blog</Link>
-              <span aria-hidden="true" className="opacity-50">/</span>
-              <span>{CLUSTERS[post.cluster].name}</span>
+            <nav aria-label="Breadcrumb" className="mb-3.5 flex flex-wrap items-center gap-2 text-[.85rem] min-[761px]:mb-5" lang="en">
+              <Link
+                to="/blog"
+                prefetch="intent"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-300/35 bg-white/[.08] py-1 pl-2.5 pr-4 font-semibold text-teal-50 transition hover:border-teal-300/70 hover:bg-white/[.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+              >
+                <Icon name="left" className="h-4 w-4 text-teal-300" />
+                Blog
+              </Link>
+              <span className="inline-flex min-h-9 items-center rounded-full bg-teal-400/15 px-3.5 font-medium text-teal-200">{topicOf(post).name}</span>
             </nav>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-semibold uppercase tracking-[.1em] text-teal-300">
               <time dateTime={post.date}>{fmtDate(post.date, post.lang)}</time>
               {post.updated && post.updated !== post.date && <span>· {t.updated} {fmtDate(post.updated, post.lang)}</span>}
               <span>· {mins} {t.read}</span>
+              {stats.counts && <span>· {fmtCount(stats.counts.views)} {t.views}</span>}
               {post.pillar && <span className="rounded-md bg-teal-400/20 px-1.5 py-0.5 text-[10px]">Pillar</span>}
             </div>
-            <h1 className="mt-3 text-[2rem] font-bold leading-[1.1] tracking-tight min-[761px]:text-[2.6rem] lg:text-[2.85rem]">{post.title}</h1>
-            <p className="mt-4 max-w-2xl text-[1.08rem] font-light text-teal-100/85">{post.description}</p>
-            <div className="mt-5 flex items-center gap-3 text-[.9rem] text-teal-100/80">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-teal-400 font-bold text-teal-950" aria-hidden="true">S</span>
+            <h1 className="mt-2.5 text-[1.6rem] font-bold leading-[1.15] tracking-tight min-[521px]:text-[2rem] min-[761px]:mt-3 min-[761px]:text-[2.6rem] min-[761px]:leading-[1.1] lg:text-[2.85rem]">{post.title}</h1>
+            <p className="mt-2.5 line-clamp-2 max-w-2xl text-[.98rem] font-light leading-relaxed text-teal-100/85 min-[761px]:mt-4 min-[761px]:line-clamp-none min-[761px]:text-[1.08rem]">{post.subtitle ?? post.description}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[.9rem] text-teal-100/80 min-[761px]:mt-5 min-[761px]:gap-3">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-400 text-[.85rem] font-bold text-teal-950 min-[761px]:h-10 min-[761px]:w-10 min-[761px]:text-base" aria-hidden="true">S</span>
               <span>
                 <b className="font-semibold text-white">{t.team}</b>
                 {post.tested && <> · {t.checked} {post.tested}</>}
               </span>
+              <LikeButton s={stats} t={t} className="ml-auto border-teal-300/30 bg-white/[.06] text-teal-50 hover:border-rose-300/60 hover:bg-white/10 lg:ml-2" />
             </div>
           </div>
-          <div className="h-36 overflow-hidden rounded-[22px] border border-teal-300/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)] min-[521px]:h-48 lg:h-auto lg:aspect-[4/3]">
-            <Cover kind={post.cover} />
+          <div className="h-24 overflow-hidden rounded-2xl border border-teal-300/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)] min-[521px]:h-36 min-[761px]:h-44 min-[761px]:rounded-[22px] lg:h-auto lg:aspect-[4/3]">
+            {post.image ? (
+              <img src={uploadUrl(post.image.src)} alt={post.image.alt} decoding="async" className="h-full w-full object-cover" />
+            ) : (
+              <Cover kind={post.cover} />
+            )}
           </div>
         </div>
       </header>
@@ -162,18 +244,29 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             <Toc items={toc} active={active} className="mt-3" />
           </details>
 
-          <section id="answer" className="scroll-mt-24 rounded-r-2xl border-l-4 border-brand bg-brand-soft/50 px-5 py-4">
-            <h2 className={`${label} text-brand`}>{t.answer}</h2>
-            <p className="mt-1.5 text-[1.08rem] leading-relaxed text-ink"><Inline text={post.answer} /></p>
-          </section>
+          {post.answer && (
+            <section id="answer" className="relative scroll-mt-24 overflow-hidden rounded-2xl border border-teal-400/40 bg-[linear-gradient(135deg,var(--sx-brand-soft),var(--sx-surface)_75%)] p-5 min-[761px]:p-6">
+              <span aria-hidden="true" className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-teal-400/15 blur-2xl" />
+              <h2 className={`flex items-center gap-2.5 ${label} text-brand`}>
+                <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-teal-400 text-teal-950"><Icon name="bolt" className="h-4 w-4" /></span>
+                {t.answer}
+              </h2>
+              <p className="relative mt-3 text-[1.1rem] leading-relaxed text-ink">{post.html ? post.answer : <Inline text={post.answer} />}</p>
+            </section>
+          )}
+
+          {post.html && (
+            // HTML from the admin: cleaned when it was saved (admin/inc/html.php keeps article markup only).
+            <div className="post-html lead-first mt-10" dangerouslySetInnerHTML={{ __html: post.html }} />
+          )}
 
           {post.sections.map((s, i) => (
-            <section key={i} id={`s${i + 1}`} className="mt-10 scroll-mt-24">
-              <h2 className="flex items-start gap-3 text-[1.4rem] font-bold leading-snug tracking-tight text-ink min-[761px]:text-[1.55rem]">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-teal-400 text-[.9rem] text-brand">{i + 1}</span>
+            <section key={i} id={`s${i + 1}`} className="mt-12 scroll-mt-24">
+              <h2 className="flex items-start gap-3 text-[1.4rem] font-bold leading-snug tracking-tight text-ink min-[761px]:text-[1.6rem]">
+                <span className="sec-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <span>{s.h}</span>
               </h2>
-              <div className="mt-4 space-y-4 text-[1.04rem] leading-[1.75] text-ink/85">
+              <div className="post-html mt-5">
                 <Blocks blocks={s.body} />
               </div>
             </section>
@@ -195,29 +288,33 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             </section>
           )}
 
-          <section id="mistakes" className="mt-10 scroll-mt-24">
-            <h2 className="text-[1.4rem] font-bold tracking-tight text-ink">{t.mistakes}</h2>
-            <ul className="mt-4 grid gap-2.5">
-              {post.mistakes.map((m, i) => (
-                <li key={i} className="flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-ink dark:border-amber-400/25 dark:bg-amber-400/10">
-                  <span aria-hidden="true" className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-500 text-[.75rem] font-extrabold text-white">!</span>
-                  <span><Inline text={m} /></span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {post.mistakes.length > 0 && (
+            <section id="mistakes" className="mt-10 scroll-mt-24">
+              <h2 className="text-[1.4rem] font-bold tracking-tight text-ink">{t.mistakes}</h2>
+              <ul className="mt-4 grid gap-2.5">
+                {post.mistakes.map((m, i) => (
+                  <li key={i} className="flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-ink dark:border-amber-400/25 dark:bg-amber-400/10">
+                    <span aria-hidden="true" className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-500 text-[.75rem] font-extrabold text-white">!</span>
+                    <span><Inline text={m} /></span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          <section id="faq" className="mt-10 scroll-mt-24">
-            <h2 className="text-[1.4rem] font-bold tracking-tight text-ink">{t.faq}</h2>
-            <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
-              {post.faq.map((f, i) => (
-                <div key={i} className="px-5 py-4">
-                  <h3 className="font-semibold text-ink">{f.q}</h3>
-                  <p className="mt-1.5 text-ink/80"><Inline text={f.a} /></p>
-                </div>
-              ))}
-            </div>
-          </section>
+          {post.faq.length > 0 && (
+            <section id="faq" className="mt-10 scroll-mt-24">
+              <h2 className="text-[1.4rem] font-bold tracking-tight text-ink">{t.faq}</h2>
+              <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+                {post.faq.map((f, i) => (
+                  <div key={i} className="px-5 py-4">
+                    <h3 className="font-semibold text-ink">{f.q}</h3>
+                    <p className="mt-1.5 text-ink/80"><Inline text={f.a} /></p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {post.sources && post.sources.length > 0 && (
             <section className="mt-10">
@@ -232,7 +329,17 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             </section>
           )}
 
-          <section className="mt-10" aria-label={t.author}>
+          {stats.counts && (
+            <section className="mt-12 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5 min-[761px]:p-6" aria-label={t.helpful}>
+              <div className="min-w-0 flex-1 basis-60">
+                <p className="text-[1.1rem] font-semibold text-ink">{stats.liked ? t.liked : t.helpful}</p>
+                <p className="mt-1 text-[.93rem] text-muted">{t.helpfulText}</p>
+              </div>
+              <LikeButton s={stats} t={t} big className="border-line bg-soft text-ink hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-400/10" />
+            </section>
+          )}
+
+          <section className="mt-6" aria-label={t.author}>
             <div className="flex items-center gap-4 rounded-2xl border border-line bg-soft p-5">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#042f2e] text-xl font-bold text-teal-300" aria-hidden="true">S</span>
               <div>
@@ -252,10 +359,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
                 </span>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link to="/download" prefetch="intent" className="btn btn-sm btn-primary">{t.download}</Link>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-sm bg-[#22c55e] text-[#052e16] hover:bg-[#4ade80]">{t.ask}</a>
-            </div>
+            <Link to="/download" prefetch="intent" className="btn btn-sm btn-primary mt-5">{t.download}</Link>
           </section>
 
           {twin && (
@@ -301,6 +405,25 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
         </section>
       )}
     </article>
+  );
+}
+
+/** Heart button with the number of likes; filled when this browser liked the post. Hidden without the API. */
+function LikeButton({ s, t, big = false, className = "" }: { s: ReturnType<typeof usePostStats>; t: (typeof T)["en"]; big?: boolean; className?: string }) {
+  if (!s.counts) return null;
+  return (
+    <button
+      type="button"
+      onClick={s.toggle}
+      disabled={s.busy}
+      aria-pressed={s.liked}
+      title={s.liked ? t.unlike : t.like}
+      className={`inline-flex items-center gap-2 rounded-full border font-semibold tabular-nums transition active:scale-95 disabled:cursor-wait ${big ? "min-h-12 px-5 text-[1.05rem]" : "min-h-10 px-4 text-[.92rem]"} ${className}`}
+    >
+      <Icon name="heart" className={`transition duration-300 ${big ? "h-6 w-6" : "h-5 w-5"} ${s.liked ? "scale-110 fill-rose-500 text-rose-500" : ""}`} />
+      <span aria-hidden="true">{fmtCount(s.counts.likes)}</span>
+      <span className="sr-only">{s.liked ? t.unlike : t.like} ({s.counts.likes})</span>
+    </button>
   );
 }
 

@@ -12,8 +12,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * Phones: a smaller picture with a compact card overlapping its bottom edge.
  */
 export function Features() {
+  // overflow-x-clip: the text cards slide in from the side; until then they must not widen the page on phones.
   return (
-    <section id="features" className="section">
+    <section id="features" className="section overflow-x-clip">
       <div className="wrap">
         <SectionHead eyebrow="Features" title="Two views of one board." lead="The schematic to understand the fault and the board to find it, linked on one screen." />
         <Reveal from="split" className="grid gap-7 min-[761px]:gap-12 lg:gap-14">
