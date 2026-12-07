@@ -30,18 +30,30 @@ if (is_post()) {
         if (!$admin || !$ok) {
             rl_hit('login-ip:' . $ip);
             rl_hit($userKey);
+            // The typed username is not logged when no admin has it (it may be a password typed in the wrong box).
+            activity_log($admin ? 'signin.wrong_password' : 'signin.unknown_user', [], $admin);
+            if (rl_wait('login-ip:' . $ip, LOGIN_MAX_PER_IP) > 0 || rl_wait($userKey, LOGIN_MAX_PER_USER) > 0) {
+                activity_log('signin.locked', ['by' => 'password'], $admin);
+            }
             $error = 'Wrong username or password.';
+        } elseif (temp_password_state($admin) === 'expired') {
+            activity_log('signin.temp_expired', [], $admin);
+            $error = 'This temporary password has expired (it works for ' . TEMP_PW_DAYS . ' days). Ask another admin to reset your password.';
         } else {
             rl_clear($userKey);
+            $temp = temp_password_state($admin) !== '';
             if (password_needs_rehash($admin['password'], PASSWORD_DEFAULT)) {
                 $admin['password'] = password_hash($password, PASSWORD_DEFAULT);
                 db()->prepare('UPDATE admin SET password = ? WHERE id = ?')->execute([$admin['password'], $admin['id']]);
+                if ($temp) {
+                    temp_password_set($admin, $admin['password']); // the same temporary password, new hash
+                }
             }
             if ((int)$admin['totp_enabled']) {
                 login_pending($admin);
                 redirect('verify.php');
             }
-            login_complete($admin); // two-step login is then set up on the Account page
+            login_complete($admin, 'signin.nocode'); // two-step login is then set up on the Account page
         }
     }
 }

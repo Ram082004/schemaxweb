@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { PLAN_FEATURES, PLANS } from "~/lib/site";
 import { Reveal } from "../Reveal";
 import { SectionHead } from "./SectionHead";
@@ -6,19 +6,44 @@ import { SectionHead } from "./SectionHead";
 /**
  * Pricing: Expanding Row. Hover (desktop) or tap a plan to open it. Pro is open first.
  * Both plans have the same features; Starter = 1 month, Pro = 1 year.
+ * Motion: each plan glides in from its side as it scrolls into view (Reveal). Opening a plan widens it on
+ * desktop (CSS flex transition); on phones and tablets the cards grow and shrink in height (Web Animations),
+ * and the new content fades up. A closed plan dips slightly when tapped.
  */
 export function Pricing({ head = true }: { head?: boolean }) {
   const [open, setOpen] = useState(PLANS.findIndex((p) => p.featured));
+  const box = useRef<HTMLElement>(null);
+  const heights = useRef<number[] | null>(null); // card heights just before a change (phones and tablets)
+  const cards = () => [...(box.current?.querySelectorAll<HTMLElement>("article") ?? [])];
+
+  const pick = (i: number) => {
+    if (i === open) return;
+    if (innerWidth <= 860) heights.current = cards().map((c) => c.offsetHeight);
+    setOpen(i);
+  };
   const hoverOpen = (i: number) => {
-    if (matchMedia("(hover: hover)").matches && innerWidth > 860) setOpen(i);
+    if (matchMedia("(hover: hover)").matches && innerWidth > 860) pick(i);
   };
 
+  // After the change: animate each card from its old height to its new one.
+  useLayoutEffect(() => {
+    const from = heights.current;
+    heights.current = null;
+    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cards().forEach((card, n) => {
+      const to = card.offsetHeight;
+      if (from[n] && from[n] !== to) {
+        card.animate([{ height: `${from[n]}px` }, { height: `${to}px` }], { duration: 560, easing: "cubic-bezier(.7,0,.2,1)" });
+      }
+    });
+  }, [open]);
+
+  // overflow-x-clip: plans gliding in from the sides never widen the page on phones.
   return (
-    <section id="pricing" className="section band">
+    <section ref={box} id="pricing" className="section band overflow-x-clip">
       <div className="wrap">
         {head && <SectionHead eyebrow="Plans" title="Two plans. Pick yours." lead="Same features in both. Starter for 1 month, Pro for 1 year. Hover or tap a plan to open it." />}
-        <Reveal>
-          <div className="grid gap-3.5 min-[861px]:flex min-[861px]:h-[470px]">
+        <Reveal from="sides" className="grid gap-3.5 min-[861px]:flex min-[861px]:h-[470px]">
             {PLANS.map((p, i) => {
               const on = open === i;
               const dark = !!p.featured;
@@ -27,12 +52,12 @@ export function Pricing({ head = true }: { head?: boolean }) {
                   key={p.name}
                   tabIndex={0}
                   onMouseEnter={() => hoverOpen(i)}
-                  onClick={() => setOpen(i)}
-                  onKeyDown={(e) => e.key === "Enter" && !(e.target as HTMLElement).closest("a") && setOpen(i)}
-                  className={`relative overflow-hidden rounded-[28px] border transition-[flex,box-shadow] duration-[650ms] ease-[cubic-bezier(.7,0,.2,1)] min-[861px]:min-w-0 ${on ? "z-[2] cursor-default shadow-[0_30px_70px_rgb(var(--sx-shadow)/.18),0_60px_120px_rgb(var(--sx-shadow)/.1)] min-[861px]:flex-[1.8]" : "cursor-pointer shadow-[0_10px_30px_rgb(var(--sx-shadow)/.06)] min-[861px]:flex-1"} ${dark ? "border-teal-700 bg-[radial-gradient(circle_at_90%_0%,rgba(45,212,191,.22),transparent_55%),linear-gradient(160deg,#0a3b38,#042f2e)] text-white" : "border-line bg-surface"}`}
+                  onClick={() => pick(i)}
+                  onKeyDown={(e) => e.key === "Enter" && !(e.target as HTMLElement).closest("a") && pick(i)}
+                  className={`relative overflow-hidden rounded-[28px] border transition-[flex,box-shadow,scale] duration-[650ms] ease-[cubic-bezier(.7,0,.2,1)] min-[861px]:min-w-0 ${on ? "z-[2] cursor-default shadow-[0_30px_70px_rgb(var(--sx-shadow)/.18),0_60px_120px_rgb(var(--sx-shadow)/.1)] min-[861px]:flex-[1.8]" : "cursor-pointer shadow-[0_10px_30px_rgb(var(--sx-shadow)/.06)] active:scale-[.985] active:duration-150 min-[861px]:flex-1"} ${dark ? "border-teal-700 bg-[radial-gradient(circle_at_90%_0%,rgba(45,212,191,.22),transparent_55%),linear-gradient(160deg,#0a3b38,#042f2e)] text-white" : "border-line bg-surface"}`}
                 >
                   {/* Closed: name, price, period and a big vertical word */}
-                  <div className={`${on ? "hidden" : "flex"} items-center justify-between gap-3 px-6 py-[22px] min-[861px]:absolute min-[861px]:inset-0 min-[861px]:flex-col min-[861px]:items-start min-[861px]:p-[30px]`}>
+                  <div className={`${on ? "hidden" : "flex animate-[fadeUp_.45s_ease]"} items-center justify-between gap-3 px-6 py-[22px] min-[861px]:absolute min-[861px]:inset-0 min-[861px]:flex-col min-[861px]:items-start min-[861px]:p-[30px]`}>
                     <div>
                       <span className={`text-[1.5rem] font-extrabold tracking-[-0.02em] ${dark ? "text-white" : "text-ink"}`}>{p.name}</span>
                       <div className="mt-1 flex items-end gap-1.5">
@@ -66,7 +91,6 @@ export function Pricing({ head = true }: { head?: boolean }) {
                 </article>
               );
             })}
-          </div>
         </Reveal>
         <p className="mt-[26px] text-center text-[.85rem] text-muted">Download the app, then pay inside it with UPI or card. Plans are one-time payments and never renew by themselves.</p>
       </div>

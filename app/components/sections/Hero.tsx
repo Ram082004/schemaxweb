@@ -103,7 +103,7 @@ export function Hero() {
       <div className="wrap relative z-[2] flex flex-col items-center justify-center pb-16 pt-[110px] min-[861px]:pt-[128px] sm:pb-20 lg:min-h-[min(88svh,820px)] lg:pb-24">
         <div className="mx-auto max-w-[1100px] text-center">
           <span className="h-fade mb-5 inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-teal-950/60 px-3.5 py-1.5 text-[.8rem] text-teal-200 sm:mb-6 sm:text-[.85rem]" style={{ "--n": 0 } as React.CSSProperties}>
-            <i className="pulse-dot h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_12px_#2dd4bf]" />For mobile repair technicians
+            <i className="pulse-dot h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_12px_#2dd4bf]" />For electronics repair technicians
           </span>
           <h1 className="mb-5 text-balance text-[clamp(2.35rem,10vw,3.2rem)] font-bold leading-[1.04] tracking-[-0.035em] sm:mb-6 sm:text-[clamp(3rem,7vw,4.6rem)] lg:text-[clamp(3.2rem,4.8vw,4.6rem)]">
             <span className="block overflow-hidden pb-[.06em]"><span className="h-line">Every repair has a solution.</span></span>
@@ -113,7 +113,7 @@ export function Hero() {
             Schematics and boardviews from one cloud library, with a schematic viewer and a board viewer that work together on one Windows screen.
           </p>
           <div className="h-fade flex justify-center gap-2.5 sm:gap-3.5" style={{ "--n": 2 } as React.CSSProperties}>
-            <Link to="/#download" className="btn btn-primary flex-1 px-4 shadow-[0_10px_30px_-8px_rgba(45,212,191,.6)] max-[380px]:text-[.92rem] sm:flex-none sm:px-[26px]">Download free →</Link>
+            <Link to="/#download" className="btn btn-primary flex-1 px-4 shadow-[0_10px_30px_-8px_rgba(45,212,191,.6)] max-[380px]:text-[.92rem] sm:flex-none sm:px-[26px]">Download →</Link>
             <Link to="/#features" className="btn btn-ghost flex-1 px-4 max-[380px]:text-[.92rem] sm:flex-none sm:px-[26px]">See the tools</Link>
           </div>
           <ul className="h-fade mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[.86rem] sm:mt-7 sm:gap-x-5 sm:text-[.9rem] text-teal-100/80" style={{ "--n": 3 } as React.CSSProperties}>

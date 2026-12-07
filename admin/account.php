@@ -6,6 +6,7 @@ require __DIR__ . '/inc/bootstrap.php';
 $admin = require_admin(true);
 $id = (int)$admin['id'];
 $on = (bool)(int)$admin['totp_enabled'];
+$temp = temp_password_state($admin) !== '';
 $errors = [];
 
 /** The current authenticator code, or a backup code. Wrong tries count towards the limit. */
@@ -23,6 +24,7 @@ function second_factor_ok(array $admin, string $code): bool
         return true;
     }
     rl_hit('code-admin:' . $id);
+    activity_log('account.wrong_code', [], $admin);
     return false;
 }
 
@@ -49,6 +51,7 @@ if (is_post()) {
             $step = totp_match(b32_decode($pending['secret']), post_str('code', 20), totp_last_step($id));
             if ($step === null) {
                 rl_hit('code-admin:' . $id);
+                activity_log('account.wrong_code', [], $admin);
                 $errors[] = 'That code is not right. Check that the phone\'s clock is set automatically, then type the newest code.';
             } else {
                 $codes = backup_codes_new();
@@ -58,6 +61,7 @@ if (is_post()) {
                 rl_clear('code-admin:' . $id);
                 unset($_SESSION['new_totp']);
                 $_SESSION['show_codes'] = $codes;
+                activity_log('account.2fa_on', [], $admin);
                 flash('Two-step login is on. From now on, signing in asks for a code from your app.');
                 redirect('account.php#two-step');
             }
@@ -69,17 +73,20 @@ if (is_post()) {
             $codes = backup_codes_new();
             db()->prepare('UPDATE admin SET backup_codes = ? WHERE id = ?')->execute([backup_codes_hash($codes), $id]);
             $_SESSION['show_codes'] = $codes;
+            activity_log('account.codes', [], $admin);
             flash('New backup codes made. The old ones no longer work.');
             redirect('account.php#two-step');
         }
     } elseif ($action === 'reset_2fa' && $on) {
         if (!password_verify((string)($_POST['password'] ?? ''), $admin['password'])) {
             rl_hit('code-admin:' . $id);
+            activity_log('account.wrong_password', [], $admin);
             $errors[] = 'The password is not right.';
         } elseif (!second_factor_ok($admin, post_str('code', 20))) {
             $errors[] = 'That code is not right.';
         } else {
             db()->prepare('UPDATE admin SET totp_secret = NULL, totp_enabled = 0, backup_codes = NULL WHERE id = ?')->execute([$id]);
+            activity_log('account.2fa_off', [], $admin);
             flash(two_step_required()
                 ? 'The old phone is removed. Set up two-step login on the new phone now.'
                 : 'Two-step login is off.', 'warn');
@@ -92,6 +99,7 @@ if (is_post()) {
             $errors[] = 'Too many wrong passwords. Wait 15 minutes and try again.';
         } elseif (!password_verify($current, $admin['password'])) {
             rl_hit('pw-admin:' . $id);
+            activity_log('account.wrong_password', [], $admin);
             $errors[] = 'Your current password is not right.';
         } else {
             $errors = password_problems($new, (string)($_POST['new2'] ?? ''), $admin['username']);
@@ -104,8 +112,14 @@ if (is_post()) {
                 // This session stays signed in; every other session is signed out.
                 $_SESSION['pwfp'] = pw_fingerprint(['password' => $hash]);
                 session_regenerate_id(true);
-                flash('Password changed. Any other signed-in browser was signed out.');
-                redirect('account.php');
+                if ($temp) {
+                    temp_password_clear($id);
+                }
+                activity_log('account.password', $temp ? ['first' => true] : [], $admin);
+                flash($temp
+                    ? 'Your own password is saved.' . (two_step_required() && !$on ? ' Now set up two-step login below.' : '')
+                    : 'Password changed. Any other signed-in browser was signed out.');
+                redirect($temp && !$on ? 'account.php#two-step' : 'account.php');
             }
         }
     }
@@ -121,6 +135,12 @@ $codesLeft = $on ? backup_codes_left($admin['backup_codes']) : 0;
 page_title('Settings', 'Account', 'Your sign-in details, password and two-step login.');
 form_errors($errors);
 ?>
+<?php if ($temp): ?>
+<div class="status-strip off temp-strip">
+  <?= icon('key') ?>
+  <div><b>Choose your own password</b><span>You signed in with a temporary password from another admin. Type it as the current password below, then choose your own.<?= two_step_required() && !$on ? ' After that, set up two-step login: the rest of the admin opens once both are done.' : '' ?></span></div>
+</div>
+<?php endif; ?>
 <section class="acct-hero">
   <div class="acct-id">
     <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span>
@@ -140,11 +160,11 @@ form_errors($errors);
 <div class="acct">
   <section class="card acct-card">
     <div class="card-head"><h2><span class="h-ico"><?= icon('key') ?></span>Change password</h2></div>
-    <p class="card-lead">Use at least 12 characters. Changing it signs out every other browser.</p>
+    <p class="card-lead"><?= $temp ? 'Current password: the temporary one you were given. ' : '' ?>Use at least 12 characters. Changing it signs out every other browser.</p>
     <form method="post" action="account.php" class="stack acct-form">
       <?= csrf_field() ?><input type="hidden" name="action" value="password">
       <input type="text" name="username" value="<?= e($admin['username']) ?>" autocomplete="username" hidden>
-      <label>Current password <input type="password" name="current" required autocomplete="current-password" placeholder="Your current password"></label>
+      <label><?= $temp ? 'Temporary password' : 'Current password' ?> <input type="password" name="current" required autocomplete="current-password" placeholder="<?= $temp ? 'The password you were given' : 'Your current password' ?>"<?= $temp ? ' autofocus' : '' ?>></label>
       <div class="g2">
         <label>New password <input type="password" name="new" required minlength="12" maxlength="64" autocomplete="new-password" placeholder="12 characters or more"></label>
         <label>New password again <input type="password" name="new2" required minlength="12" maxlength="64" autocomplete="new-password" placeholder="Type it again"></label>

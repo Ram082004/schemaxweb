@@ -33,8 +33,6 @@ page_head('Preview: ' . $p['title']);
     <span>· <?= max(1, (int)round($words / 200)) ?> min read</span>
   </div>
   <h1><?= e($p['title']) ?></h1>
-  <?php if ($p['subtitle']): ?><p class="subtitle"><?= e($p['subtitle']) ?></p><?php endif; ?>
-  <?php if ($p['cover_path']): ?><img class="cover" src="<?= e(picture_url($p['cover_path'])) ?>" alt="<?= e($p['cover_alt']) ?>"><?php endif; ?>
   <?php if ($p['summary']): ?><p class="summary"><?= e($p['summary']) ?></p><?php endif; ?>
   <div class="post-html">
     <?= clean_html((string)$p['body']) /* cleaned when saved; cleaned again here in case the table was edited by hand */ ?>

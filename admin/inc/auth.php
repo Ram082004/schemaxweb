@@ -146,7 +146,8 @@ function pending_admin(): ?array
     return $admin;
 }
 
-function login_complete(array $admin): void
+/** Signs in, saves the last sign-in and writes it to the activity log ($kind: signin, signin.backup or signin.nocode). */
+function login_complete(array $admin, string $kind = 'signin', array $details = []): void
 {
     $next = $_SESSION['after_login'] ?? '';
     session_reset_to([
@@ -155,6 +156,8 @@ function login_complete(array $admin): void
         'login_at' => time(),
         'seen_at'  => time(),
     ]);
+    admin_note_signin($admin);
+    activity_log($kind, $details, $admin);
     redirect(is_string($next) && str_starts_with($next, ADMIN_URL) ? $next : 'index.php');
 }
 
@@ -179,13 +182,19 @@ function current_admin(): ?array
         return null;
     }
     $now = time();
-    if ($now - (int)($_SESSION['seen_at'] ?? 0) > IDLE_LIMIT || $now - (int)($_SESSION['login_at'] ?? 0) > MAX_SESSION) {
+    $seen = (int)($_SESSION['seen_at'] ?? 0);
+    $loginAt = (int)($_SESSION['login_at'] ?? 0);
+    if ($now - $seen > IDLE_LIMIT || $now - $loginAt > MAX_SESSION) {
+        $max = $now - $loginAt > MAX_SESSION;
         logout_session();
-        flash('You were signed out after a period of inactivity. Sign in again.', 'warn');
+        activity_log('signout.idle', ['why' => $max ? 'max' : 'idle', 'last' => $seen], admin_by_id($id));
+        flash($max ? 'You were signed out after 12 hours. Sign in again.' : 'You were signed out after a period of inactivity. Sign in again.', 'warn');
         return null;
     }
     $admin = admin_by_id($id);
-    if (!$admin || !hash_equals((string)($_SESSION['pwfp'] ?? ''), pw_fingerprint($admin))) {
+    // Signed out when the admin was deleted, the password changed, or another admin reset their two-step login.
+    if (!$admin || !hash_equals((string)($_SESSION['pwfp'] ?? ''), pw_fingerprint($admin))
+        || $loginAt <= (int)(admin_meta($id)['out'] ?? 0)) {
         logout_session();
         return null;
     }
@@ -199,8 +208,8 @@ function two_step_required(): bool
 }
 
 /**
- * Stops the page unless an admin is signed in. While two-step login is required but not set up,
- * only the Account page (where it is set up) opens.
+ * Stops the page unless an admin is signed in. While the admin still has a temporary password from
+ * another admin, or two-step login is required but not set up, only the Account page opens.
  */
 function require_admin(bool $accountPage = false): array
 {
@@ -213,6 +222,10 @@ function require_admin(bool $accountPage = false): array
             deny(401, 'You are signed out. Sign in again in another tab, then retry.');
         }
         redirect('login.php');
+    }
+    if (!$accountPage && temp_password_state($admin) !== '') {
+        flash('Choose your own password first: the one you signed in with is a temporary password from another admin.', 'warn');
+        redirect('account.php');
     }
     if (!$accountPage && two_step_required() && !(int)$admin['totp_enabled']) {
         flash('Turn on two-step login to continue. It keeps the admin safe even if your password leaks.', 'warn');

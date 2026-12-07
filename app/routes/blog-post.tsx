@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { data, Link } from "react-router";
 import type { Route } from "./+types/blog-post";
-import { Cover } from "~/components/blog/Cover";
 import { MiniCard } from "~/components/blog/Cards";
 import { Blocks, Inline } from "~/components/blog/Rich";
 import { Icon } from "~/components/Icon";
 import { fmtDate, postPath, topicOf } from "~/content/meta";
-import { POSTS, findPost, readMins, related, toCard } from "~/content/posts.server";
+import { LIVE_PATHS, POSTS, findPost, readMins, related, toCard } from "~/content/posts.server";
+import { withLiveLinks } from "~/content/live-links";
 import { livePost, minsOf, textOf } from "~/content/db-map";
 import { fmtCount, usePostStats } from "~/content/stats";
 import type { Post } from "~/content/types";
 import { ogImage } from "~/content/og.server";
-import { PLANS, SITE, absUrl, seo, uploadUrl } from "~/lib/site";
+import { PLANS, SITE, absUrl, seo } from "~/lib/site";
 
 // One guide. English at /blog/<slug>/, Hindi at /hi/blog/<slug>/. Runs at build time (pre-rendered).
 export function loader({ params }: Route.LoaderArgs) {
@@ -22,7 +22,10 @@ export function loader({ params }: Route.LoaderArgs) {
   const line = POSTS.filter((p) => p.lang === post.lang); // newest first
   const i = line.indexOf(post);
   return {
-    post,
+    // Links to guides that go live later are plain text until then (no 404s).
+    post: withLiveLinks(post, LIVE_PATHS),
+    // An admin post is refreshed from the API in the browser; it needs the same list so it cannot bring such a link back.
+    live: post.html ? [...LIVE_PATHS] : null,
     mins: readMins(post),
     // Share picture: the uploaded cover of an admin post, else public/blog/og/<slug>.png, else the default.
     image: post.image?.src ?? ogImage(post.slug),
@@ -49,6 +52,7 @@ export async function clientLoader({ params, serverLoader }: Route.ClientLoaderA
       post,
       mins: minsOf(`${post.answer} ${textOf(post.html ?? "")}`.split(" ").length, lang),
       image: post.image?.src ?? SITE.ogImage,
+      live: null,
       twin: null,
       newer: null,
       older: null,
@@ -61,13 +65,14 @@ export async function clientLoader({ params, serverLoader }: Route.ClientLoaderA
  * A post written in the admin as it is now: the page from the build shows the post as it was at build time, so
  * after the page loads the current version is asked from the API and shown if it was changed since.
  */
-function useFreshPost(built: Post, builtMins: number) {
+function useFreshPost(built: Post, builtMins: number, live: string[] | null) {
   const [fresh, setFresh] = useState<{ post: Post; mins: number } | null>(null);
   useEffect(() => {
     setFresh(null);
     if (!built.html) return; // a guide file: it changes only with a build
     let off = false;
-    livePost(built.slug, built.lang).then((p) => {
+    livePost(built.slug, built.lang).then((now) => {
+      const p = now && live ? withLiveLinks(now, new Set(live)) : now;
       if (!off && p && JSON.stringify(p) !== JSON.stringify(built)) {
         setFresh({ post: p, mins: minsOf(`${p.answer} ${textOf(p.html ?? "")}`.split(" ").length, p.lang) });
       }
@@ -75,7 +80,7 @@ function useFreshPost(built: Post, builtMins: number) {
     return () => {
       off = true;
     };
-  }, [built]);
+  }, [built, live]);
   return fresh ?? { post: built, mins: builtMins };
 }
 
@@ -174,7 +179,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
 
 export default function BlogPost({ loaderData }: Route.ComponentProps) {
   const { twin, newer, older, related: more } = loaderData;
-  const { post, mins } = useFreshPost(loaderData.post, loaderData.mins);
+  const { post, mins } = useFreshPost(loaderData.post, loaderData.mins, loaderData.live);
   const t = T[post.lang];
   const hi = post.lang === "hi" ? "hi" : undefined;
   // Spaced capitals suit English labels only; Hindi labels use the normal font.
@@ -193,14 +198,14 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
   return (
     <article lang={hi}>
       <Progress />
-      {/* Phones get a compact header (smaller title, two-line intro, low cover) so the post starts sooner. */}
+      {/* Title band only: no intro line and no cover picture (the cover shows on cards and in shares). Smaller on phones. */}
       <header className="relative overflow-hidden rounded-b-[28px] bg-[#042f2e] pb-7 pt-5 text-white min-[761px]:rounded-b-[56px] min-[761px]:pb-14 min-[761px]:pt-10">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(900px_420px_at_85%_0%,rgba(45,212,191,.22),transparent_65%)]" />
-        <div className="wrap relative grid items-center gap-5 min-[761px]:gap-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,.55fr)] lg:gap-12">
-          <div>
+        <div className="wrap relative">
+          <div className="max-w-[900px]">
             <nav aria-label="Breadcrumb" className="mb-3.5 flex flex-wrap items-center gap-2 text-[.85rem] min-[761px]:mb-5" lang="en">
               <Link
-                to="/blog"
+                to="/blog/"
                 prefetch="intent"
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-300/35 bg-white/[.08] py-1 pl-2.5 pr-4 font-semibold text-teal-50 transition hover:border-teal-300/70 hover:bg-white/[.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
               >
@@ -217,22 +222,14 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
               {post.pillar && <span className="rounded-md bg-teal-400/20 px-1.5 py-0.5 text-[10px]">Pillar</span>}
             </div>
             <h1 className="mt-2.5 text-[1.6rem] font-bold leading-[1.15] tracking-tight min-[521px]:text-[2rem] min-[761px]:mt-3 min-[761px]:text-[2.6rem] min-[761px]:leading-[1.1] lg:text-[2.85rem]">{post.title}</h1>
-            <p className="mt-2.5 line-clamp-2 max-w-2xl text-[.98rem] font-light leading-relaxed text-teal-100/85 min-[761px]:mt-4 min-[761px]:line-clamp-none min-[761px]:text-[1.08rem]">{post.subtitle ?? post.description}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[.9rem] text-teal-100/80 min-[761px]:mt-5 min-[761px]:gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[.9rem] text-teal-100/80 min-[761px]:mt-6 min-[761px]:gap-3">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-400 text-[.85rem] font-bold text-teal-950 min-[761px]:h-10 min-[761px]:w-10 min-[761px]:text-base" aria-hidden="true">S</span>
               <span>
                 <b className="font-semibold text-white">{t.team}</b>
                 {post.tested && <> · {t.checked} {post.tested}</>}
               </span>
-              <LikeButton s={stats} t={t} className="ml-auto border-teal-300/30 bg-white/[.06] text-teal-50 hover:border-rose-300/60 hover:bg-white/10 lg:ml-2" />
+              <LikeButton s={stats} t={t} className="ml-auto border-teal-300/30 bg-white/[.06] text-teal-50 hover:border-rose-300/60 hover:bg-white/10 min-[761px]:ml-2" />
             </div>
-          </div>
-          <div className="h-24 overflow-hidden rounded-2xl border border-teal-300/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)] min-[521px]:h-36 min-[761px]:h-44 min-[761px]:rounded-[22px] lg:h-auto lg:aspect-[4/3]">
-            {post.image ? (
-              <img src={uploadUrl(post.image.src)} alt={post.image.alt} decoding="async" className="h-full w-full object-cover" />
-            ) : (
-              <Cover kind={post.cover} />
-            )}
           </div>
         </div>
       </header>
@@ -359,7 +356,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
                 </span>
               ))}
             </div>
-            <Link to="/download" prefetch="intent" className="btn btn-sm btn-primary mt-5">{t.download}</Link>
+            <Link to="/download/" prefetch="intent" className="btn btn-sm btn-primary mt-5"><Icon name="win" className="h-[18px] w-[18px]" />{t.download}</Link>
           </section>
 
           {twin && (
@@ -390,7 +387,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
               <ul className="mt-3 grid gap-1.5 text-[.88rem] text-teal-200">
                 {PLANS.map((p) => <li key={p.name}><b className="mr-1.5 text-[1.05rem] text-white">{p.price}</b>{p.name} · {p.period}</li>)}
               </ul>
-              <Link to="/download" prefetch="intent" className="btn btn-sm btn-primary mt-4 w-full">Download</Link>
+              <Link to="/download/" prefetch="intent" className="btn btn-sm btn-primary mt-4 w-full"><Icon name="win" className="h-[18px] w-[18px]" />Download</Link>
             </div>
           </div>
         </aside>

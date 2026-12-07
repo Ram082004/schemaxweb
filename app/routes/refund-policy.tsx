@@ -118,8 +118,8 @@ const sections = [
     title: "Contact us",
     body: (
       <p>
-        Questions about this policy? <ReachUs waText={WA} mailSubject={SUBJECT} />. See also our <Link to="/contact">Contact page</Link>,{" "}
-        <Link to="/terms">Terms and Conditions</Link> and <Link to="/delivery-policy">Shipping and Delivery Policy</Link>.
+        Questions about this policy? <ReachUs waText={WA} mailSubject={SUBJECT} />. See also our <Link to="/contact/">Contact page</Link>,{" "}
+        <Link to="/terms/">Terms and Conditions</Link> and <Link to="/delivery-policy/">Shipping and Delivery Policy</Link>.
       </p>
     ),
   },
@@ -128,7 +128,7 @@ const sections = [
 export default function Refund() {
   return (
     <LegalPage
-      path="/refund-policy"
+      path="/refund-policy/"
       title="Refund and Cancellation Policy"
       updated="5 December 2026"
       lead="When we refund a payment, how to ask, how long it takes, and when an order can be cancelled."

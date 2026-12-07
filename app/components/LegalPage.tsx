@@ -151,7 +151,7 @@ function ContactCard({ waText, mailSubject }: { waText?: string; mailSubject?: s
           {SITE.email && (
             <a href={mailHref(mailSubject)} className="btn btn-ghost btn-sm">Email us</a>
           )}
-          <Link to="/contact" className="btn btn-ghost btn-sm">Contact page</Link>
+          <Link to="/contact/" className="btn btn-ghost btn-sm">Contact page</Link>
         </div>
       </div>
     </div>

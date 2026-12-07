@@ -58,6 +58,25 @@
     enqueue(d);
   };
 
+  /**
+   * "Copy image address" on many pictures (search results, some sites) copies the picture itself:
+   * data:image/jpeg;base64,… instead of an address. This turns it into a picture file, so it is uploaded,
+   * checked and saved as WebP like any other upload. Returns null if it is not such a picture.
+   */
+  window.sxPictureFile = (text, name = "pasted-picture") => {
+    const m = /^data:(image\/(?:jpe?g|png|webp|gif|bmp|avif));base64,([A-Za-z0-9+/=\s]+)$/i.exec(String(text).trim());
+    if (!m) return null;
+    try {
+      const bin = atob(m[2].replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const type = m[1].toLowerCase().replace("jpg", "jpeg");
+      return new File([bytes], `${name}.${type.split("/")[1].replace("jpeg", "jpg")}`, { type });
+    } catch {
+      return null; // broken base64
+    }
+  };
+
   /** "Are you sure?" popup; resolves true when the action button is pressed. */
   const ask = (message, action) => new Promise((resolve) => {
     const danger = /delete|remove|new key/i.test(`${message} ${action}`);
@@ -378,6 +397,23 @@
     });
     urlIn.addEventListener("input", () => {
       const v = urlIn.value.trim();
+      // A pasted data:image/…;base64 picture becomes an upload (same checks, saved as WebP).
+      if (/^data:/i.test(v)) {
+        const file = window.sxPictureFile(v);
+        urlIn.value = "";
+        if (!file) {
+          window.sxNotice("error", "This picture could not be read. Save it on your PC and choose Upload.");
+          show(dropped.checked ? "" : startSrc);
+          return;
+        }
+        const list = new DataTransfer();
+        list.items.add(file);
+        fileIn.files = list.files;
+        setMode("file");
+        fileIn.dispatchEvent(new Event("change"));
+        dropText.textContent = "Pasted picture";
+        return;
+      }
       if (v) { dropped.checked = false; fileIn.value = ""; }
       show(v || (dropped.checked ? "" : startSrc));
     });
@@ -509,4 +545,48 @@
     saveLabel();
     preview();
   }
+
+  /* Phones: the menu is one row that scrolls sideways; bring the current page's link into view. */
+  const here = $(".nav a[aria-current='page']");
+  if (here && here.parentElement.scrollWidth > here.parentElement.clientWidth) {
+    const nav = here.parentElement;
+    nav.scrollLeft += here.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - here.offsetWidth) / 2;
+  }
+
+  /*
+   * Side drawers (Admin users). A button with data-open="#id" opens that <dialog class="drawer">; its
+   * data-fill (JSON) fills the form fields of the same names and the [data-fill-text] spots. data-close
+   * closes it. A drawer marked data-autoopen (its form had a problem) opens by itself with what was typed.
+   */
+  const parseFill = (json) => { try { return JSON.parse(json || "{}"); } catch { return {}; } };
+  const drawerOpen = (d, data) => {
+    if (!d || d.open) return;
+    const form = $("form", d);
+    if (form) form.reset();
+    Object.entries(data || {}).forEach(([key, value]) => {
+      const field = form && form.elements.namedItem(key);
+      if (field && "value" in field) field.value = value;
+      $$(`[data-fill-text="${key}"]`, d).forEach((el) => { el.textContent = value; });
+    });
+    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    const first = $("[autofocus], input:not([type=hidden])", $(".drawer-body", d) || d);
+    if (first) first.focus();
+  };
+  document.addEventListener("click", (e) => {
+    const opener = e.target.closest("[data-open]");
+    if (opener) {
+      const d = $(opener.dataset.open);
+      if (!d) return;
+      e.preventDefault();
+      $$(".drawer-error", d).forEach((el) => el.remove()); // the problems of an earlier try
+      drawerOpen(d, parseFill(opener.dataset.fill));
+      return;
+    }
+    const closer = e.target.closest("[data-close]");
+    if (closer && closer.closest("dialog")) closer.closest("dialog").close();
+  });
+  // A click on the dark area beside a drawer closes it.
+  $$("dialog.drawer").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+  const again = $("dialog.drawer[data-autoopen]");
+  if (again) drawerOpen(again, parseFill(again.dataset.fill));
 })();

@@ -15,7 +15,7 @@ export const meta: Route.MetaFunction = () =>
 export default function About() {
   return (
     <>
-      <PageHead eyebrow="About Schemax Schematics" title="Five things you should know about us." lead="Who we are, why we built it, and how we help technicians fix more phones with less guessing." joined />
+      <PageHead eyebrow="About Schemax Schematics" title="Four things you should know about us." lead="Who we are, why we built it, and how we help technicians fix more phones with less guessing." joined />
       <AboutCards head={false} />
       <Process slide />
       <Account />

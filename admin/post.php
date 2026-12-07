@@ -28,6 +28,13 @@ if (is_post()) {
             }
             $newId = post_save($post);
             $live = $post['status'] === 'published';
+            $wasLive = ($saved['status'] ?? '') === 'published';
+            activity_log(
+                !$saved['id'] ? ($live ? 'post.publish_new' : 'post.create')
+                    : ($live && !$wasLive ? 'post.publish' : (!$live && $wasLive ? 'post.unpublish' : 'post.edit')),
+                ['id' => $newId, 'title' => $post['title'], 'status' => $post['status']],
+                $admin
+            );
             flash($saved['id']
                 ? ($live ? 'Post updated. The blog shows the new version now.' : 'Draft saved. Only you can see it.')
                 : ($live ? 'Post published. It is on the blog now.' : 'Draft created. Only you can see it until you publish it.'));

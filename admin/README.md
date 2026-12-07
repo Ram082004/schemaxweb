@@ -12,6 +12,8 @@ Admin sign-in only (no visitor accounts). PHP 8.1+ with PDO and MySQL/MariaDB; n
 | `posts.php` | **Blog posts**: library of every post: All / Published / Drafts, search (title, slug, tag or ID), filters, cover thumbnails, views and likes, preview, edit, delete one or several, page numbers and 10 / 15 / 25 / 50 rows per page. |
 | `post.php` | Write or edit a post (same layout and editor as the W2R admin). |
 | `preview.php?id=…` | A saved post, drafts too, laid out like the blog page. **Cancel** (or Esc) closes the preview. |
+| `admins.php` | **Admin users**: a card for each admin (two-step login, backup codes left, last sign-in and device). Add, edit, reset password, reset two-step login, delete. Every change asks for **your** authenticator code (see below). |
+| `activity.php` | **Activity log**: who did what and when, by day. Filters, Who / Month boxes, search, page numbers, **Export CSV**. |
 | `account.php` | Profile banner, change password, two-step login (QR code, backup codes, move to a new phone). |
 | `setup.php` | Makes the first admin; works only while `setup_key` is in config.php. |
 | `delete.php`, `upload.php`, `logout.php`, `n8n-settings.php` | Form and picture endpoints (POST only, with the form token). |
@@ -28,11 +30,14 @@ The browser tab shows the Schemax logo (`assets/favicon.png`).
 3. Choose **Status** (Draft or Published) and **Category**.
 4. **Cover image**: *Upload* a JPG, PNG, WebP, GIF, BMP or AVIF (1200 × 630 is best), or *URL* to reuse a picture that is already on this
    site (for example `/uploads/blog/2026/12/board.jpg`). Pictures from other websites are refused; save them and
-   upload them. Fill in **Cover picture text** (what the picture shows).
+   upload them. A picture copied with "Copy image address" that starts with `data:image/…;base64,` is the picture
+   itself: paste it in *URL* and it is uploaded like a file (checked and saved as WebP). Fill in **Cover picture text**
+   (what the picture shows).
 5. Write in the editor. Use **Heading 2** for each main step: they make the "On this page" list on the blog.
    Pictures: the picture button, paste (Ctrl+V) or drag them into the text. Click a picture for *Alt text* / *Delete*.
    Pictures in a post must be on this website: when you paste an article, pictures from other websites are left
-   out (the editor says how many); save them and add them with the picture button.
+   out (the editor says how many); save them and add them with the picture button. A pasted `data:image/…;base64,`
+   picture is uploaded like a file.
 6. Check the **length guide** under each field and the **Length check** under the editor (green = good,
    amber = short or empty, red = too long), and the **Google preview**. Then **Publish post** / **Save draft**.
 
@@ -93,6 +98,43 @@ Limits: 10 wrong keys per 15 minutes from one IP, 30 posts per hour. *New key* s
 The settings are kept in `admin-settings.json` next to `config.php` (outside `public_html`; only a hash of the key).
 If you turn on the IP lock in `admin/.htaccess`, n8n's server must be allowed too.
 
+## Admin users
+
+- **Add admin**: type a name and a username. After you save, the admin shows a temporary password **once** with
+  *Copy all three* (sign-in page, username, password). Send it privately. It works for 7 days.
+- At the first sign-in the new admin can open only the Account page: they choose their own password, then set up
+  two-step login (when `require_2fa` is on, the default). After that the whole admin opens.
+- **Reset password** makes a new temporary password (shown once) and signs that admin out everywhere.
+  **Reset two-step login** is for a lost phone: it removes their authenticator key and backup codes and signs them
+  out; at the next sign-in they scan a new QR code. **Delete** removes the admin; their posts stay.
+- Every change asks for the 6-digit code from **your** authenticator app (not a backup code). A right code is
+  trusted for 10 minutes. Wrong codes count towards the same 5-in-15-minutes limit as signing in.
+- Only an admin with two-step login on can change admins. Nobody can delete themselves or the last admin. Your own
+  password and phone are changed on the Account page.
+
+## Activity log
+
+What is logged: sign-ins (successful, wrong password, wrong code, backup code used, locked out, expired temporary
+password), sign-outs (also after 1 hour idle or 12 hours), posts (created, edited, published, moved back to
+draft, deleted), posts and settings from n8n, your own account changes (two-step login, backup codes, password),
+and every admin user change. Each entry has who, what, when, the IP address and the browser
+("Chrome on Windows"). **Passwords, codes and keys are never written.** A username that does not exist is not
+written either (it may be a password typed in the wrong box).
+
+## Files next to config.php (outside `public_html`)
+
+The admin makes these itself, in the folder that holds `config.php`. **Never delete them when you upload a new
+version** (they are not in the project, so a normal upload of `public_html` does not touch them):
+
+| File or folder | What it is |
+|---|---|
+| `admin-data/activity/YYYY-MM.jsonl` | The activity log, one file per month. Files older than 12 months are removed by themselves. |
+| `admin-data/admins.json` | Per admin: last sign-in, a temporary password waiting to be replaced (only a fingerprint, never the password), "signed out everywhere" time. |
+| `admin-settings.json` | n8n settings (only a hash of the key). |
+| `blog-stats/` | View and like counts of the guide files. |
+
+The database is not changed: the `admin` table stays as it is.
+
 ## Editor
 
 The editor is [TipTap](https://tiptap.dev) (MIT), bundled into `assets/editor.js` from `../admin-src/editor.js`
@@ -109,11 +151,14 @@ Headings H1, H5 and H6 become H2 / H4 (the page title is the only H1).
 ```
 admin/
   index.php, posts.php, post.php, preview.php, account.php     pages
+  admins.php, activity.php                                       admin users, activity log
   login.php, verify.php, setup.php, logout.php                   sign-in
   delete.php, upload.php, n8n-settings.php                       POST endpoints
   n8n.php                                                        new posts from n8n (key, not session)
   inc/bootstrap.php   config, database (PDO), session, CSRF, security headers
   inc/auth.php        admins, passwords, rate limits, sign-in steps
+  inc/activity.php    activity log: write, read, sentences, browser names (admin-data/activity/)
+  inc/admins.php      admin users: admins.json, temporary passwords, "confirm with your code" (10 minutes)
   inc/totp.php        authenticator codes (RFC 6238), encrypted keys, backup codes
   inc/posts.php       post rules: read, check, save; pictures (saved as WebP); draft / published
   inc/n8n.php         n8n settings (admin-settings.json) and key
@@ -121,7 +166,7 @@ admin/
   inc/layout.php      page frames (sidebar, sign-in pages), popups (notice), icons, helpers
   assets/admin.css    the whole admin design
   assets/admin.js     popups and "Are you sure?", password boxes, codes, posts list, n8n box, preview Cancel,
-                      post form, Google preview
+                      post form, Google preview, side drawers (Admin users)
   assets/editor.js    built post editor (do not edit; edit ../admin-src/editor.js)
   assets/qrcode.js    QR code drawing for the authenticator setup (MIT)
 ```
@@ -134,7 +179,8 @@ only for `/admin/`; signed out after 1 hour idle (12 hours at most); strict Cont
 uploads checked by their real content and saved as WebP, and nothing in `uploads/` can run as a script; the n8n
 address takes only a long random key (kept as a hash) and has its own limits.
 
-Lost the phone and the backup codes? In phpMyAdmin:
+Lost the phone and the backup codes? Another admin can use **Reset two-step login** on the Admin users page.
+If you are the only admin, in phpMyAdmin:
 `UPDATE admin SET totp_enabled = 0, totp_secret = NULL, backup_codes = NULL WHERE username = 'your-name';`
 
 ## Local testing

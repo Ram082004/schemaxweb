@@ -4,8 +4,8 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
 const COLS: { h: string; links: { to: string; label: string }[] }[] = [
-  { h: "Product", links: [{ to: "/#features", label: "Features" }, { to: "/pricing", label: "Pricing" }, { to: "/download", label: "Download" }, { to: "/blog", label: "Blog" }] },
-  { h: "Company", links: [{ to: "/about", label: "About us" }, { to: "/faq", label: "FAQ" }, { to: "/contact", label: "Contact" }] },
+  { h: "Product", links: [{ to: "/#features", label: "Features" }, { to: "/pricing/", label: "Pricing" }, { to: "/download/", label: "Download" }, { to: "/blog/", label: "Blog" }] },
+  { h: "Company", links: [{ to: "/about/", label: "About us" }, { to: "/faq/", label: "FAQ" }, { to: "/contact/", label: "Contact" }] },
   { h: "Legal", links: LEGAL.map((l) => ({ to: l.to, label: l.label.replace(" and Cancellation", "").replace("Shipping and ", "") })) },
 ];
 
@@ -60,7 +60,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-teal-300/10 pb-[calc(22px+env(safe-area-inset-bottom))] pt-5 text-[.88rem] text-teal-100/60 sm:flex-row sm:items-center sm:justify-between sm:pr-[80px]">
-          {/* right padding keeps the floating theme switch off the WhatsApp link */}
+          {/* right padding keeps the corner buttons (light / dark, WhatsApp) off the WhatsApp link */}
           <span>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
           <a href={SITE.whatsapp} target="_blank" rel="noopener" className="inline-flex items-center gap-2 transition hover:text-white">
             <Icon name="chat" className="h-4 w-4 text-teal-400" />Support on WhatsApp {SITE.whatsappLabel}

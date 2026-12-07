@@ -2,7 +2,7 @@ import { Outlet } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { Toast } from "~/components/DownloadLink";
-import { ThemeFab } from "~/components/ThemeToggle";
+import { CornerButtons } from "~/components/ThemeToggle";
 
 export default function SiteLayout() {
   return (
@@ -16,7 +16,7 @@ export default function SiteLayout() {
       </main>
       <Footer />
       <Toast />
-      <ThemeFab />
+      <CornerButtons />
     </>
   );
 }

@@ -136,16 +136,29 @@ function mount(ta) {
           files.forEach((f) => upload(f));
           return true;
         }
+        // "Copy image address" can copy the picture itself (data:image/…;base64,…): upload it like a picture file.
+        const text = (event.clipboardData?.getData("text/plain") || "").trim();
+        if (/^data:image\//i.test(text)) {
+          event.preventDefault();
+          const file = window.sxPictureFile?.(text, prefix() || "pasted-picture");
+          if (file) upload(file);
+          else say("error", "This picture could not be read. Save it on your PC and add it with the picture button.");
+          return true;
+        }
         // Pasted HTML keeps its headings, lists and links, but not the other site's colours.
         const html = event.clipboardData?.getData("text/html");
         if (!html) return false;
         const doc = new DOMParser().parseFromString(html, "text/html");
         doc.querySelectorAll("script,style,meta,link").forEach((n) => n.remove());
         // Pictures must be on this website (the blog refuses others): drop pictures of other sites.
+        // A picture inside the pasted HTML itself (data:image/…;base64) is uploaded after the text.
         let outside = 0;
+        const inline = [];
         doc.querySelectorAll("img").forEach((n) => {
           const src = n.getAttribute("src") || "";
-          if (src.startsWith(location.origin + "/")) n.setAttribute("src", src.slice(location.origin.length));
+          const file = /^data:image\//i.test(src) ? window.sxPictureFile?.(src, prefix() || "pasted-picture") : null;
+          if (file) { inline.push(file); n.remove(); }
+          else if (src.startsWith(location.origin + "/")) n.setAttribute("src", src.slice(location.origin.length));
           else if (!/^\/[A-Za-z0-9]/.test(src)) { n.remove(); outside++; }
         });
         if (outside) say("warn", `${outside} picture${outside > 1 ? "s" : ""} from another website left out: save ${outside > 1 ? "them" : "it"} and add ${outside > 1 ? "them" : "it"} with the picture button.`);
@@ -157,6 +170,7 @@ function mount(ta) {
         });
         event.preventDefault();
         editor.chain().focus().insertContent(doc.body.innerHTML || event.clipboardData.getData("text/plain")).run();
+        inline.forEach((f) => upload(f));
         return true;
       },
       handleDrop(view, event, slice, moved) {

@@ -6,7 +6,7 @@
 declare(strict_types=1);
 require __DIR__ . '/inc/bootstrap.php';
 
-require_admin();
+$admin = require_admin();
 
 if (is_post()) {
     // "only" is the Delete button of one row in the posts list (the ticked rows are sent with it, but not deleted).
@@ -20,6 +20,7 @@ if (is_post()) {
         $titles = $st->fetchAll(PDO::FETCH_COLUMN);
         if ($titles) {
             db()->prepare("DELETE FROM blog_posts WHERE id IN ($marks)")->execute($ids);
+            activity_log('post.delete', ['count' => count($titles), 'titles' => array_slice($titles, 0, 20)], $admin);
             flash(count($titles) === 1 ? 'Deleted "' . $titles[0] . '".' : count($titles) . ' posts deleted.');
         }
     }

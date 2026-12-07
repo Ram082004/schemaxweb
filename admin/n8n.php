@@ -124,6 +124,7 @@ try {
         $post['cover_path'] = image_store($img, $post['slug']);
     }
     $id = post_save($post);
+    activity_log('n8n.post', ['id' => $id, 'title' => $post['title'], 'status' => $post['status']], ['username' => 'n8n', 'name' => 'n8n']);
 } catch (Throwable $e) {
     error_log('admin n8n: ' . $e->getMessage());
     reply(['ok' => false, 'error' => $e instanceof RuntimeException ? $e->getMessage() : 'The post could not be saved. Try again.'], 500);

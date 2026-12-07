@@ -116,7 +116,7 @@ function MegaMenu({ open, onPick }: { open: boolean; onPick: () => void }) {
             <small className="block text-[.72rem] font-semibold uppercase tracking-[.14em] text-teal-300">Windows app</small>
             <b className="mb-1.5 mt-1 block text-[1.2rem] leading-tight">Schemax Desktop</b>
             <p className="text-[.9rem] font-light text-teal-100">Schematics and boardviews from one cloud library.</p>
-            <Link to="/#download" onClick={onPick} className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-teal-300">Download free <Icon name="arrow" className="h-4 w-4" /></Link>
+            <Link to="/#download" onClick={onPick} className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-teal-300">Download <Icon name="arrow" className="h-4 w-4" /></Link>
           </div>
           {/* Small app window */}
           <div aria-hidden="true" className="overflow-hidden rounded-[10px] border border-teal-300/25 bg-[#062b29] shadow-[0_14px_30px_rgba(0,0,0,.3)]">
@@ -145,7 +145,7 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
     if (open) {
       const r = btn!.getBoundingClientRect();
       setOrigin({ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) });
-      setI(Math.max(0, MENU.findIndex((m) => m.to === pathname)));
+      setI(Math.max(0, MENU.findIndex((m) => m.to.replace(/\/$/, "") === pathname.replace(/\/$/, ""))));
       document.body.classList.add("lock");
       const t = setTimeout(() => ov.current?.querySelector<HTMLElement>("nav a")?.focus({ preventScroll: true }), 120);
       const onKey = (e: KeyboardEvent) => {

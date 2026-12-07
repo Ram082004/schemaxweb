@@ -43,7 +43,7 @@ export default {
         {
           ul: [
             "**A PC with Windows 10 (version 1809 or later) or Windows 11, 64-bit.** Older or 32-bit Windows is not supported.",
-            "**Schemax Schematics installed.** Get it from the [download page](/download/) and follow [Schemax download and setup](/blog/schemax-download-and-setup/).",
+            "**Schemax Schematics installed.** Get it from the [download page](/download/).",
             "**A Schemax account.** You create it inside the app, not on the website: verify your email with a 6-digit code or use Google, then choose a username, add your phone number and set a password.",
             "**An active plan.** Starter is ₹99 for 1 month and Pro is ₹999 for 1 year, with every feature in both. You pay inside the app by UPI or card, and neither plan renews by itself. See [pricing](/pricing/).",
             "**An internet connection**, to sign in and to open files from the library.",

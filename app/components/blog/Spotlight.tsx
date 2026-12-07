@@ -64,9 +64,9 @@ export function Spotlight({ posts, counts }: { posts: PostCard[]; counts?: Recor
       aria-roledescription="carousel"
       aria-label="Featured posts"
       className="relative"
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHold(false)}
+      onFocus={(e) => (e.target as HTMLElement).matches(":focus-visible") && setHold(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHold(false);
       }}

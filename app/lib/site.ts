@@ -24,20 +24,20 @@ export const SITE = {
 /** Header bar links. "Features" opens the mega menu and sits after About. */
 export const NAV = [
   { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/pricing", label: "Pricing" },
-  { to: "/blog", label: "Blog" },
-  { to: "/faq", label: "FAQ" },
+  { to: "/about/", label: "About" },
+  { to: "/pricing/", label: "Pricing" },
+  { to: "/blog/", label: "Blog" },
+  { to: "/faq/", label: "FAQ" },
 ];
 
 /** Full-screen menu: links with the preview text shown beside them. */
 export const MENU = [
   { to: "/", label: "Home", d: "Schematics and boardviews for mobile repair technicians." },
-  { to: "/about", label: "About", d: "Why we built Schemax Schematics, and how we help technicians." },
+  { to: "/about/", label: "About", d: "Why we built Schemax Schematics, and how we help technicians." },
   { to: "/#features", label: "Features", d: "Schematic and board viewers, layers, diode readings and airwires." },
-  { to: "/pricing", label: "Pricing", d: "Starter ₹99 for 1 month, Pro ₹999 for 1 year." },
-  { to: "/blog", label: "Blog", d: "Repair guides, new boards and app updates." },
-  { to: "/contact", label: "Contact", d: "Account, plan or model questions: fastest on WhatsApp." },
+  { to: "/pricing/", label: "Pricing", d: "Starter ₹99 for 1 month, Pro ₹999 for 1 year." },
+  { to: "/blog/", label: "Blog", d: "Repair guides, new boards and app updates." },
+  { to: "/contact/", label: "Contact", d: "Account, plan or model questions: fastest on WhatsApp." },
 ];
 
 /** Features: the five tools shown on the home page and in the mega menu. */
@@ -76,10 +76,10 @@ export const PLANS = [
 
 /** Legal pages, in footer order. */
 export const LEGAL = [
-  { to: "/privacy-policy", label: "Privacy Policy", short: "Privacy", d: "What we collect, why, and how we protect it." },
-  { to: "/terms", label: "Terms and Conditions", short: "Terms", d: "The rules for using our website, app and plans." },
-  { to: "/refund-policy", label: "Refund and Cancellation Policy", short: "Refunds", d: "When we refund a payment, and how to ask." },
-  { to: "/delivery-policy", label: "Shipping and Delivery Policy", short: "Delivery", d: "How and when your plan reaches your account." },
+  { to: "/privacy-policy/", label: "Privacy Policy", short: "Privacy", d: "What we collect, why, and how we protect it." },
+  { to: "/terms/", label: "Terms and Conditions", short: "Terms", d: "The rules for using our website, app and plans." },
+  { to: "/refund-policy/", label: "Refund and Cancellation Policy", short: "Refunds", d: "When we refund a payment, and how to ask." },
+  { to: "/delivery-policy/", label: "Shipping and Delivery Policy", short: "Delivery", d: "How and when your plan reaches your account." },
 ] as const;
 
 type SeoInput = {
@@ -99,7 +99,6 @@ type SeoInput = {
   jsonLd?: object | object[];
 };
 
-/** Full https URL of a site path, always with the trailing slash the pre-rendered pages use. */
 /**
  * A file in public/ (images, favicon) with the site's base path in front. The base is "/" on the real
  * domain and "/web-tool/" on the GitHub Pages preview (BASE_PATH, see vite.config.ts).
@@ -112,6 +111,7 @@ export const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/
  */
 export const uploadUrl = (path: string) => (import.meta.env.BASE_URL === "/" ? path : SITE.url + path);
 
+/** Full https URL of a site path, always with the trailing slash the pre-rendered pages use. */
 export const absUrl = (path: string) =>
   /\.[a-z0-9]+$/i.test(path) ? SITE.url + path : SITE.url + (path === "/" ? "/" : `${path.replace(/\/$/, "")}/`);
 
@@ -141,7 +141,8 @@ export function seo({ title, description = SITE.description, path, noindex, suff
           { property: "article:modified_time", content: article.modified },
         ]
       : []),
-    ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
+    // Indexable pages let Google show the large share picture (Discover, image results).
+    { name: "robots", content: noindex ? "noindex" : "max-image-preview:large" },
     ...ld.map((o) => ({ "script:ld+json": o })),
   ];
 }

@@ -97,7 +97,7 @@ export default {
             "**Borneo:** through resellers. GsmGenesis sells in rupees on borneoschematics.in and quotes delivery in 1–6 hours.",
             "**XinZhiZao:** the official sellers page names four distributors in India, reached by WhatsApp. We found no rupee price.",
             "**JC Drawing:** through JCID agents and resellers. JCID's list of official agents in India dates from January 2024.",
-            "**Schemax:** only inside the app. You create your account in the app, pick Starter or Pro on the Home tab and pay by UPI or card. There are no resellers. Our [download and setup guide](/blog/schemax-download-and-setup/) shows each step.",
+            "**Schemax:** only inside the app. You create your account in the app, pick Starter or Pro on the Home tab and pay by UPI or card. There are no resellers. Get the app from the [download page](/download/).",
           ],
         },
       ],

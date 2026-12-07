@@ -108,6 +108,12 @@ function icon(string $name): string
         'chevron'   => '<path d="m6 9 6 6 6-6"/>',
         'refresh'   => '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
         'chip'      => '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
+        'admins'    => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+        'activity'  => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+        'login'     => '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+        'user-plus' => '<circle cx="10" cy="8" r="4"/><path d="M2.5 21a7.5 7.5 0 0 1 12.2-5.8M19 14v6M16 17h6"/>',
+        'monitor'   => '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+        'pin'       => '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     ];
     return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
         . ($paths[$name] ?? '') . '</svg>';
@@ -140,6 +146,8 @@ function page_start(string $title, ?array $admin = null, string $active = '', ar
     <span class="nav-label">Menu</span>
     <?= $link('index.php', 'dashboard', 'Dashboard') ?>
     <?= $link('posts.php', 'posts', 'Blog posts') ?>
+    <?= $link('admins.php', 'admins', 'Admin users') ?>
+    <?= $link('activity.php', 'activity', 'Activity log') ?>
     <?= $link('account.php', 'account', 'Account') ?>
     <a class="nav-out" href="<?= e(SITE_URL) ?>blog/" target="_blank" rel="noopener"><?= icon('external') ?><span>View blog</span><span class="sr"> (opens in a new tab)</span></a>
   </nav>
@@ -210,13 +218,7 @@ function auth_start(string $title): void
     <div class="auth-pitch">
       <p class="auth-kicker">Control room</p>
       <h2>Everything behind schemaxsolutions.com, in one place.</h2>
-      <ul class="auth-points">
-        <li><span><?= icon('posts') ?></span>Write, preview and publish blog posts</li>
-        <li><span><?= icon('flow') ?></span>Let n8n send new posts automatically</li>
-        <li><span><?= icon('shield') ?></span>Password plus authenticator code, locked after wrong tries</li>
-      </ul>
     </div>
-    <p class="auth-foot"><?= icon('lock') ?> Private area. Every sign-in is checked and limited.</p>
   </aside>
   <main class="auth-main">
     <div class="auth-card">
@@ -276,6 +278,23 @@ function time_ago(?string $when): string
         return $fmt($days, 'days');
     }
     return date('j M Y', $t);
+}
+
+/** Page numbers to show: the first, the last, and two around the current one; 0 is a "…" gap. */
+function page_numbers(int $page, int $pages): array
+{
+    $keep = array_unique(array_filter([1, $page - 2, $page - 1, $page, $page + 1, $page + 2, $pages], fn ($n) => $n >= 1 && $n <= $pages));
+    sort($keep);
+    $out = [];
+    foreach ($keep as $i => $n) {
+        if ($i > 0 && $n - $keep[$i - 1] === 2) {
+            $out[] = $n - 1;      // a gap of one page: show that page instead of "…"
+        } elseif ($i > 0 && $n - $keep[$i - 1] > 2) {
+            $out[] = 0;
+        }
+        $out[] = $n;
+    }
+    return $out;
 }
 
 /** 1,284 / 12.9K / 3.4M */

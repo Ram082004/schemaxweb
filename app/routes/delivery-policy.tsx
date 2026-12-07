@@ -75,7 +75,7 @@ const sections = [
         </ol>
         <p className="note">
           <strong>Please do not pay again for the same plan.</strong> We will start your plan or refund the full amount, as our{" "}
-          <Link to="/refund-policy">Refund and Cancellation Policy</Link> says.
+          <Link to="/refund-policy/">Refund and Cancellation Policy</Link> says.
         </p>
       </>
     ),
@@ -86,7 +86,7 @@ const sections = [
     body: (
       <p>
         Questions about delivery? <ReachUs number waText="Hi, I have a question about my plan delivery." mailSubject="Plan delivery" />. See also our{" "}
-        <Link to="/contact">Contact page</Link> and <Link to="/terms">Terms and Conditions</Link>.
+        <Link to="/contact/">Contact page</Link> and <Link to="/terms/">Terms and Conditions</Link>.
       </p>
     ),
   },
@@ -95,7 +95,7 @@ const sections = [
 export default function Delivery() {
   return (
     <LegalPage
-      path="/delivery-policy"
+      path="/delivery-policy/"
       title="Shipping and Delivery Policy"
       updated="5 December 2026"
       lead="Our plans are digital: nothing is shipped. Here is how and when your plan reaches your account."

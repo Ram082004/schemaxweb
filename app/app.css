@@ -223,6 +223,38 @@
 /* Blog carousel (Spotlight.tsx): the active dot fills up while its post is shown */
 .sx-fill { animation-name: sx-fill; animation-timing-function: linear; animation-fill-mode: both; }
 @keyframes sx-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* WhatsApp corner button (ThemeToggle.tsx): pops in once, two soft rings ripple out every few seconds,
+   the mark waves on hover / focus and when its "Chat with us" note slides out. None of it for "reduce motion". */
+.wa-fab { animation: wa-pop .7s cubic-bezier(.34, 1.56, .64, 1) .6s both; }
+.wa-fab::before, .wa-fab::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid rgb(37 211 102 / .75); opacity: 0; pointer-events: none; animation: wa-ring 3.6s cubic-bezier(.2, .6, .3, 1) 1.6s infinite; }
+.wa-fab::after { animation-delay: 2.5s; }
+.wa-fab:hover .wa-glyph, .wa-fab:focus-visible .wa-glyph { animation: wa-wave .7s ease-in-out; }
+.wa-glyph.wa-wave { animation: wa-wave .7s ease-in-out 2; }
+@keyframes wa-pop { from { opacity: 0; transform: scale(.3) translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes wa-ring { 0% { opacity: .8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.75); } }
+@keyframes wa-wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .wa-fab, .wa-fab::before, .wa-fab::after, .wa-glyph { animation: none !important; }
+}
+
+/* About card 1 picture (AboutCards.tsx StoryArt), a 6s loop: the model is typed, both files are found,
+   then the same net lights up on the schematic and on the board. Still (all shown) for "reduce motion". */
+.story-type { clip-path: inset(0 100% 0 0); animation: story-type 6s steps(13, end) infinite; }
+.story-caret { animation: story-caret .8s steps(1) infinite; }
+.story-found { animation: story-found 6s ease infinite; }
+.story-lit { animation: story-lit 6s ease infinite; }
+.story-net { stroke-dasharray: 6 5; animation: story-dash 1.1s linear infinite, story-lit 6s ease infinite; }
+.story-pad { transform-box: fill-box; transform-origin: center; animation: story-pad 1.4s ease-in-out infinite, story-lit 6s ease infinite; }
+@keyframes story-type { 0%, 5% { clip-path: inset(0 100% 0 0); } 30%, 92% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes story-caret { 50% { opacity: 0; } }
+@keyframes story-found { 0%, 31% { opacity: 0; transform: translateY(6px); } 39%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes story-lit { 0%, 40% { opacity: .18; } 48%, 92% { opacity: 1; } 100% { opacity: .18; } }
+@keyframes story-dash { to { stroke-dashoffset: -22; } }
+@keyframes story-pad { 50% { transform: scale(1.7); } }
+@media (prefers-reduced-motion: reduce) {
+  .story-type, .story-caret, .story-found, .story-lit, .story-net, .story-pad { animation: none !important; clip-path: none; }
+}
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

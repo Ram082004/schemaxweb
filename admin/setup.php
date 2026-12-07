@@ -34,6 +34,9 @@ if ($setupKey !== '' && is_post()) {
         if (!$errors) {
             db()->prepare('INSERT INTO admin (username, password, name) VALUES (?, ?, ?)')
                 ->execute([$form['username'], password_hash($password, PASSWORD_DEFAULT), $form['name'] !== '' ? $form['name'] : null]);
+            $first = ['id' => (int)db()->lastInsertId(), 'username' => $form['username'], 'name' => $form['name']];
+            admin_meta_update($first['id'], fn () => ['user' => $first['username']]); // a clean start
+            activity_log('admin.first', ['user' => $first['username']], $first);
             flash('Admin created. Sign in, then set up two-step login. Now remove setup_key from config.php.');
             redirect('login.php');
         }

@@ -181,7 +181,10 @@ function post_from_form(array $old): array
     $coverUrl = post_str('cover_url', 500);
     if (!$img && post_str('cover_mode', 10) === 'url' && $coverUrl !== '') {
         $path = picture_path_from_url($coverUrl);
-        if ($path === null) {
+        if ($path === null && str_starts_with(strtolower($coverUrl), 'data:')) {
+            // Normally the page turns a pasted data:image picture into an upload; this is when its script did not run.
+            $err[] = 'Cover picture: that is the picture itself (data:image…), not an address. Paste it again, or save it on your PC and choose Upload.';
+        } elseif ($path === null) {
             $err[] = 'Cover picture: use the address of a picture on this website (for example /uploads/blog/2026/12/board.jpg). '
                 . 'For a picture from another site, save it and choose Upload.';
         } else {

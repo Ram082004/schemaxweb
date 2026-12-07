@@ -79,23 +79,6 @@ function excerpt(array $p): string
     return mb_strlen($text) > 150 ? rtrim(mb_substr($text, 0, 150)) . '…' : $text;
 }
 
-/** Page numbers to show: the first, the last, and two around the current one; 0 is a "…" gap. */
-function page_numbers(int $page, int $pages): array
-{
-    $keep = array_unique(array_filter([1, $page - 2, $page - 1, $page, $page + 1, $page + 2, $pages], fn ($n) => $n >= 1 && $n <= $pages));
-    sort($keep);
-    $out = [];
-    foreach ($keep as $i => $n) {
-        if ($i > 0 && $n - $keep[$i - 1] === 2) {
-            $out[] = $n - 1;      // a gap of one page: show that page instead of "…"
-        } elseif ($i > 0 && $n - $keep[$i - 1] > 2) {
-            $out[] = 0;
-        }
-        $out[] = $n;
-    }
-    return $out;
-}
-
 $filtered = $q !== '' || $lang !== '' || $cat !== '';
 
 $from = $total ? ($page - 1) * $per + 1 : 0;

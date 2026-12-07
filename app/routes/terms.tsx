@@ -64,11 +64,11 @@ const sections = [
         <li>The amount shown before you pay, in Indian rupees (INR), is the full amount.</li>
         <li>
           Online payments are processed by Razorpay. We never see or store your card number, CVV, UPI PIN or bank password. The payment details we keep are
-          listed in our <Link to="/privacy-policy">Privacy Policy</Link>.
+          listed in our <Link to="/privacy-policy/">Privacy Policy</Link>.
         </li>
         <li>A plan is a one-time payment. It does not renew by itself, and we never charge you again unless you buy a new plan.</li>
         <li>
-          Your plan is delivered online, to your account. Nothing is shipped. See our <Link to="/delivery-policy">Shipping and Delivery Policy</Link>.
+          Your plan is delivered online, to your account. Nothing is shipped. See our <Link to="/delivery-policy/">Shipping and Delivery Policy</Link>.
         </li>
       </ul>
     ),
@@ -98,7 +98,7 @@ const sections = [
       <p>
         Payments are not refunded, except for errors: a duplicate payment for the same plan, or a paid plan that could not be activated. You can cancel an
         order before you pay, but not after the plan is on your account. Full details are in our{" "}
-        <Link to="/refund-policy">Refund and Cancellation Policy</Link>.
+        <Link to="/refund-policy/">Refund and Cancellation Policy</Link>.
       </p>
     ),
   },
@@ -127,7 +127,7 @@ const sections = [
     title: "Privacy",
     body: (
       <p>
-        Your use of our Website is also governed by our <Link to="/privacy-policy">Privacy Policy</Link>. Please review our Privacy Policy to understand
+        Your use of our Website is also governed by our <Link to="/privacy-policy/">Privacy Policy</Link>. Please review our Privacy Policy to understand
         how we collect, use, and protect your information.
       </p>
     ),
@@ -171,7 +171,7 @@ const sections = [
             </div>
           )}
         </div>
-        <p>All the ways to reach us are on our <Link to="/contact">Contact page</Link>.</p>
+        <p>All the ways to reach us are on our <Link to="/contact/">Contact page</Link>.</p>
       </>
     ),
   },
@@ -180,7 +180,7 @@ const sections = [
 export default function Terms() {
   return (
     <LegalPage
-      path="/terms"
+      path="/terms/"
       title="Terms and Conditions"
       updated="5 December 2026"
       lead="The rules for using the Schemax Schematics website, the Schemax desktop app and our plans."

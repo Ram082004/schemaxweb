@@ -104,7 +104,7 @@ const sections = [
     body: (
       <>
         <p>If you have any questions about this Privacy Policy, please contact us: <ReachUs number mailSubject="Privacy question" />.</p>
-        <p>All the ways to reach us are on our <Link to="/contact">Contact page</Link>.</p>
+        <p>All the ways to reach us are on our <Link to="/contact/">Contact page</Link>.</p>
       </>
     ),
   },
@@ -113,7 +113,7 @@ const sections = [
 export default function Privacy() {
   return (
     <LegalPage
-      path="/privacy-policy"
+      path="/privacy-policy/"
       title="Privacy Policy"
       updated="5 December 2026"
       lead="How we collect, use and protect your personal information, and the choices you have over your data."

@@ -27,6 +27,8 @@ const MAX_SESSION = 12 * 3600;  // and always after 12 hours
 
 require __DIR__ . '/totp.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/activity.php';
+require __DIR__ . '/admins.php';
 require __DIR__ . '/layout.php';
 
 /**

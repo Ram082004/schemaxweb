@@ -10,6 +10,8 @@ config.php
 admin-settings.json
 # View and like counts of the guide files, and the like markers (made by api/index.php next to config.php)
 blog-stats/
+# Activity log and admin users' sign-in facts (made by the admin next to config.php)
+admin-data/
 .env
 
 # Local tool and npm caches

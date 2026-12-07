@@ -32,6 +32,9 @@ export const POSTS: Post[] = [...fromFiles, ...fromDb]
 
 export const isScheduled = (p: Post) => !isLive(p.date);
 
+/** Every published guide address. A link to a guide not in here (it goes live later) shows as plain text, see live-links.ts. */
+export const LIVE_PATHS: ReadonlySet<string> = new Set(POSTS.map(postPath));
+
 export const findPost = (slug: string, lang: "en" | "hi") => POSTS.find((p) => p.slug === slug && p.lang === lang);
 
 /** Plain text of a post, for word counts. */

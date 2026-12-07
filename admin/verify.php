@@ -38,13 +38,18 @@ if (is_post()) {
         }
     } elseif (backup_code_use($admin, $code)) {
         rl_clear('code-admin:' . $id);
-        flash('You signed in with a backup code. ' . (backup_codes_left($admin['backup_codes']) - 1) . ' backup codes are left: make new ones on the Account page if you are running low.', 'warn');
-        login_complete($admin);
+        $left = backup_codes_left($admin['backup_codes']) - 1;
+        flash('You signed in with a backup code. ' . $left . ' backup codes are left: make new ones on the Account page if you are running low.', 'warn');
+        login_complete($admin, 'signin.backup', ['left' => $left]);
     }
 
     if ($error === '') {
         rl_hit('code-admin:' . $id);
         rl_hit('code-ip:' . $ip);
+        activity_log('signin.wrong_code', [], $admin);
+        if (rl_wait('code-admin:' . $id, CODE_MAX) > 0 || rl_wait('code-ip:' . $ip, CODE_MAX) > 0) {
+            activity_log('signin.locked', ['by' => 'code'], $admin);
+        }
         $error = 'That code is not right. Type the newest code from your authenticator app (each code works once).';
     }
 }
