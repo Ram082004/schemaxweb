@@ -145,8 +145,8 @@ function ContactCard({ waText, mailSubject }: { waText?: string; mailSubject?: s
           <p className="mt-1.5 font-light text-teal-100">We reply fastest on WhatsApp. Keep your order ID ready if it is about a payment.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <a href={waHref(waText)} target="_blank" rel="noopener" className="btn btn-primary btn-sm">
-            <Icon name="chat" className="h-[18px] w-[18px]" />WhatsApp {SITE.whatsappLabel}
+          <a href={waHref(waText)} target="_blank" rel="noopener" className="btn btn-wa btn-sm">
+            <Icon name="wa" className="h-[18px] w-[18px]" />WhatsApp {SITE.whatsappLabel}
           </a>
           {SITE.email && (
             <a href={mailHref(mailSubject)} className="btn btn-ghost btn-sm">Email us</a>

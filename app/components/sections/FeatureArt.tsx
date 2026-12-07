@@ -1,5 +1,10 @@
-// Drawn app pictures for the five features. Styles: app/styles/art.css.
-// To use real screenshots later: replace the inner HTML with <img src="/images/feature-KEY.webp" alt="…">.
+// Pictures of the five features: a real Schemax screenshot when SHOTS has one (public/images/features/KEY.webp),
+// otherwise the drawn app picture below. Styles: app/styles/art.css.
+import { asset } from "~/lib/site";
+
+/** Real screenshots of Schemax, cropped and saved as WebP. Width and height keep the page from jumping while they load. */
+const SHOTS: Partial<Record<string, { w: number; h: number }>> = {};
+
 const BAR = (t: string) => `<div class="ui-bar"><i></i><i></i><i></i><span>${t}</span></div>`;
 
 const ART: Record<string, string> = {
@@ -22,8 +27,7 @@ const ART: Record<string, string> = {
       <g font-family="Outfit,sans-serif" font-size="11" fill="#134e4a" font-weight="600"><text x="168" y="118">U2 · PMIC</text><text x="44" y="84">VBUS</text><text x="44" y="144">VBAT</text><text x="300" y="116">VBAT_SYS</text><text x="96" y="114">C140</text><text x="338" y="96">R21</text></g>
     </svg></div></div>`,
   layers: `<div class="ui dk">${BAR("Layers · Photo")}<div class="ui-body sx-v">
-    <div class="sx-stack"><div class="sx-l l1"></div><div class="sx-l l2"></div><div class="sx-l l3"></div></div>
-    <div class="sx-tog"><span class="on">Top</span><span class="on">Inner 2</span><span>Bottom</span></div></div></div>`,
+    <div class="sx-stack"><div class="sx-l l1"></div><div class="sx-l l2"></div><div class="sx-l l3"></div></div></div></div>`,
   search: `<div class="ui">${BAR("Search nets &amp; parts")}<div class="ui-body sx-search">
     <div class="sx-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>C140</div>
     <div class="sx-r on"><b>C140</b><span>Capacitor · 10 µF · VBAT_SYS</span><em>Board · Top</em></div>
@@ -36,5 +40,13 @@ const ART: Record<string, string> = {
 };
 
 export function FeatureArt({ k, alt, className = "" }: { k: string; alt: string; className?: string }) {
+  const shot = SHOTS[k];
+  if (shot) {
+    return (
+      <figure className={`fimg has-shot ${className}`} data-feature={k}>
+        <img className="fshot" src={asset(`/images/features/${k}.webp`)} width={shot.w} height={shot.h} alt={alt} loading="lazy" decoding="async" />
+      </figure>
+    );
+  }
   return <figure className={`fimg ${className}`} data-feature={k} role="img" aria-label={alt} dangerouslySetInnerHTML={{ __html: ART[k] }} />;
 }

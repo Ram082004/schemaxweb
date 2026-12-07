@@ -126,7 +126,7 @@ function icon(string $name): string
 function page_start(string $title, ?array $admin = null, string $active = '', array $scripts = []): void
 {
     page_head($title, $admin ? 'admin-app' : '', $scripts);
-    $brand = '<a class="brand" href="' . e(ADMIN_URL) . '"><img src="' . e(asset('logo-light.png')) . '" width="30" height="30" alt="">'
+    $brand = '<a class="brand" href="' . e(ADMIN_URL) . '"><img src="' . e(asset('logo-light.webp')) . '" width="30" height="30" alt="">'
         . '<span class="brand-name">Schemax<small>Schematics <b>Admin</b></small></span></a>';
     if (!$admin) {
         echo "<header class=\"top\">\n  $brand\n</header>\n<main class=\"main\">\n";
@@ -196,7 +196,7 @@ function auth_start(string $title): void
     ?>
 <div class="auth-shell">
   <aside class="auth-brand">
-    <a class="auth-logo" href="<?= e(SITE_URL) ?>"><img src="<?= e(asset('logo-light.png')) ?>" width="44" height="44" alt="">
+    <a class="auth-logo" href="<?= e(SITE_URL) ?>"><img src="<?= e(asset('logo-light.webp')) ?>" width="44" height="44" alt="">
       <span>Schemax<small>Schematics <b>Admin</b></small></span></a>
     <svg class="auth-board" viewBox="0 0 420 300" fill="none" aria-hidden="true" focusable="false">
       <g class="trace" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

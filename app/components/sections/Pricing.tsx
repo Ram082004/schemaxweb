@@ -12,6 +12,7 @@ import { SectionHead } from "./SectionHead";
  */
 export function Pricing({ head = true }: { head?: boolean }) {
   const [open, setOpen] = useState(PLANS.findIndex((p) => p.featured));
+  const H = head ? "h3" : "h2"; // plan names: the next heading level under the section title (or the page title)
   const box = useRef<HTMLElement>(null);
   const heights = useRef<number[] | null>(null); // card heights just before a change (phones and tablets)
   const cards = () => [...(box.current?.querySelectorAll<HTMLElement>("article") ?? [])];
@@ -50,30 +51,41 @@ export function Pricing({ head = true }: { head?: boolean }) {
               return (
                 <article
                   key={p.name}
-                  tabIndex={0}
                   onMouseEnter={() => hoverOpen(i)}
                   onClick={() => pick(i)}
-                  onKeyDown={(e) => e.key === "Enter" && !(e.target as HTMLElement).closest("a") && pick(i)}
                   className={`relative overflow-hidden rounded-[28px] border transition-[flex,box-shadow,scale] duration-[650ms] ease-[cubic-bezier(.7,0,.2,1)] min-[861px]:min-w-0 ${on ? "z-[2] cursor-default shadow-[0_30px_70px_rgb(var(--sx-shadow)/.18),0_60px_120px_rgb(var(--sx-shadow)/.1)] min-[861px]:flex-[1.8]" : "cursor-pointer shadow-[0_10px_30px_rgb(var(--sx-shadow)/.06)] active:scale-[.985] active:duration-150 min-[861px]:flex-1"} ${dark ? "border-teal-700 bg-[radial-gradient(circle_at_90%_0%,rgba(45,212,191,.22),transparent_55%),linear-gradient(160deg,#0a3b38,#042f2e)] text-white" : "border-line bg-surface"}`}
                 >
-                  {/* Closed: name, price, period and a big vertical word */}
-                  <div className={`${on ? "hidden" : "flex animate-[fadeUp_.45s_ease]"} items-center justify-between gap-3 px-6 py-[22px] min-[861px]:absolute min-[861px]:inset-0 min-[861px]:flex-col min-[861px]:items-start min-[861px]:p-[30px]`}>
-                    <div>
+                  {/* Closed: name, price, period and a big vertical word. A real button, so keyboards and screen
+                      readers can open it ("Starter plan, ₹99 for 1 month, button, collapsed"). */}
+                  <button
+                    type="button"
+                    aria-expanded={on}
+                    aria-controls={`plan-${i}`}
+                    aria-label={`${p.name} plan, ${p.price} for ${p.period}. Show the plan`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pick(i);
+                      // keyboard users land on the plan they opened, not on nothing
+                      requestAnimationFrame(() => document.getElementById(`plan-${i}-h`)?.focus({ preventScroll: true }));
+                    }}
+                    className={`${on ? "hidden" : "flex animate-[fadeUp_.45s_ease]"} w-full cursor-pointer items-center justify-between gap-3 rounded-[28px] px-6 py-[22px] text-left focus-visible:outline-offset-[-6px] min-[861px]:absolute min-[861px]:inset-0 min-[861px]:flex-col min-[861px]:items-start min-[861px]:p-[30px]`}
+                  >
+                    <span className="block">
                       <span className={`text-[1.5rem] font-extrabold tracking-[-0.02em] ${dark ? "text-white" : "text-ink"}`}>{p.name}</span>
-                      <div className="mt-1 flex items-end gap-1.5">
+                      <span className="mt-1 flex items-end gap-1.5">
                         <span className="text-[1.8rem] font-bold leading-none tracking-[-0.04em] min-[861px]:text-[2.4rem]">{p.price}</span>
                         <span className={`mb-0.5 text-[.95rem] ${dark ? "text-teal-200" : "text-muted"}`}>/ {p.period}</span>
-                      </div>
-                    </div>
+                      </span>
+                    </span>
                     <span aria-hidden="true" className="hidden self-end text-[3.2rem] font-extrabold tracking-[-0.04em] opacity-30 [writing-mode:vertical-rl] rotate-180 min-[861px]:block">{p.name}</span>
                     <span className={`text-[.9rem] font-semibold ${dark ? "text-teal-300" : "text-brand"}`}>View plan +</span>
-                  </div>
+                  </button>
 
                   {/* Open: full details */}
-                  <div className={`${on ? "grid animate-[fadeUp_.45s_ease]" : "hidden"} gap-6 px-6 py-[30px] min-[861px]:absolute min-[861px]:inset-0 min-[861px]:grid-cols-2 min-[861px]:content-center min-[861px]:p-11`}>
+                  <div id={`plan-${i}`} className={`${on ? "grid animate-[fadeUp_.45s_ease]" : "hidden"} gap-6 px-6 py-[30px] min-[861px]:absolute min-[861px]:inset-0 min-[861px]:grid-cols-2 min-[861px]:content-center min-[861px]:p-11`}>
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className={`text-[2rem] font-extrabold leading-none tracking-[-0.03em] ${dark ? "text-white" : "text-ink"}`}>{p.name}</h3>
+                        <H id={`plan-${i}-h`} tabIndex={-1} className={`text-[2rem] font-extrabold leading-none tracking-[-0.03em] outline-none ${dark ? "text-white" : "text-ink"}`}>{p.name}</H>
                         <span className={`rounded-full px-3 py-1 text-[.78rem] font-semibold ${dark ? "bg-teal-400 text-teal-950" : "bg-brand-soft text-brand"}`}>{p.period}</span>
                         {dark && <span className="text-[.78rem] font-semibold uppercase tracking-[.12em] text-teal-300">★ Best value</span>}
                       </div>
@@ -92,7 +104,7 @@ export function Pricing({ head = true }: { head?: boolean }) {
               );
             })}
         </Reveal>
-        <p className="mt-[26px] text-center text-[.85rem] text-muted">Download the app, then pay inside it with UPI or card. Plans are one-time payments and never renew by themselves.</p>
+        <p className="mt-[26px] text-center text-[.85rem] text-muted">Download the app, then pay inside it with UPI or card.</p>
       </div>
     </section>
   );

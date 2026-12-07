@@ -24,6 +24,13 @@ async function livePostPaths() {
   return [...new Set([...paths, ...dbPostPaths().map(postPath)])].flatMap(withSlash);
 }
 
+/**
+ * React Router refuses a build when the blog-post page has no page at all to pre-render. That happens on days
+ * when no guide's date has come yet and the database has no posts (or its API cannot be reached). Then this
+ * one address is pre-rendered instead: a noindex page that sends visitors on to /blog/ (not in the sitemap).
+ */
+const NO_POSTS = withSlash("/blog/no-guides-yet"); // not "_": React Router already stores /blog/'s data as blog/_.data
+
 // Static pre-render for Hostinger single hosting (no Node.js on the server).
 // Every path below becomes /path/index.html in build/client/.
 export default {
@@ -31,13 +38,14 @@ export default {
   // Same as Vite's base: "/" for the real site, "/web-tool/" on the GitHub Pages preview.
   basename: process.env.BASE_PATH || "/",
   async prerender() {
+    const posts = await livePostPaths();
     return [
       "/",
       "/about",
       "/pricing",
       ...withSlash("/download"),
       ...withSlash("/blog"),
-      ...(await livePostPaths()),
+      ...(posts.length ? posts : NO_POSTS),
       "/faq",
       "/contact",
       "/privacy-policy",

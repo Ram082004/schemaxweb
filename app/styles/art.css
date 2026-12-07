@@ -75,6 +75,9 @@
 .fimg[data-feature="search"]    { --fbg: linear-gradient(150deg, #f0fdfa, #99f6e4); }
 .fimg[data-feature="diode"]     { --fbg: linear-gradient(150deg, #2dd4bf, #0d9488); }
 @media (max-width: 640px) { .fimg { border-radius: 20px; } }
+/* A real screenshot of the app inside the coloured frame */
+.fshot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 18px 44px rgba(2,20,19,.38), 0 2px 6px rgba(2,20,19,.2); }
+@media (max-width: 640px) { .fshot { border-radius: 8px; } }
 
 .ui { width: 100%; aspect-ratio: 16/11; background: #fff; border-radius: 2.2cqw; box-shadow: 0 3cqw 7cqw rgba(4,47,46,.35); overflow: hidden; display: flex; flex-direction: column; font-size: 2.2cqw; line-height: 1.35; color: #0b1f1e; text-align: left; }
 .ui-bar { display: flex; align-items: center; gap: .9cqw; padding: 1.5cqw 2cqw; background: #eef6f4; border-bottom: 1px solid #dbe9e6; flex: none; }
@@ -96,9 +99,6 @@
 .sx-l.l1 { transform: translateZ(9cqw); background: repeating-linear-gradient(90deg, rgba(45,212,191,.75) 0 .5cqw, transparent .5cqw 5cqw), #0b3b37; }
 .sx-l.l2 { background: repeating-linear-gradient(0deg, rgba(200,163,90,.8) 0 .5cqw, transparent .5cqw 4.4cqw), #0a302d; }
 .sx-l.l3 { transform: translateZ(-9cqw); background: repeating-linear-gradient(45deg, rgba(94,234,212,.35) 0 .5cqw, transparent .5cqw 4cqw), #072623; opacity: .75; }
-.sx-tog { position: absolute; right: 2.4cqw; top: 2.4cqw; display: grid; gap: .8cqw; font-size: 1.6cqw; }
-.sx-tog span { padding: .5cqw 1.6cqw; border-radius: 2cqw; background: rgba(255,255,255,.07); color: #99f6e4; }
-.sx-tog span.on { background: #2dd4bf; color: #042f2e; font-weight: 600; }
 .sx-search { padding: 3cqw; display: grid; gap: 1.3cqw; align-content: start; }
 .sx-q { display: flex; align-items: center; gap: 1.4cqw; padding: 1.4cqw 2.2cqw; border-radius: 5cqw; border: 2px solid #2dd4bf; font-size: 2.4cqw; font-weight: 600; color: #042f2e; }
 .sx-q svg { width: 2.6cqw; height: 2.6cqw; color: #0f766e; }
@@ -158,3 +158,126 @@
 /* Status dot ring */
 @keyframes ring { 70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
 .ring-dot { box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: ring 2s infinite; }
+
+/* ---------- In the library (sections/Devices.tsx): the device scroll story, always dark ---------- */
+/* The band slides under the About band's rounded bottom (no light corners) and ends with its own rounded bottom. */
+.dd-band { position: relative; z-index: 0; margin-top: -28px; padding-top: 28px; overflow-x: clip; border-radius: 0 0 28px 28px; color: #fff;
+  background: radial-gradient(900px 520px at 50% 18%, rgba(45, 212, 191, .11), transparent 70%), linear-gradient(180deg, #031f1d, #021514 40%, #031f1d); }
+@media (min-width: 761px) { .dd-band { margin-top: -56px; padding-top: 56px; border-radius: 0 0 56px 56px; } }
+.dd, .dd-stage { position: relative; }
+.dd-intro { padding: 0 20px; text-align: center; }
+.dd-hint { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; color: #5eead4; font-size: .9rem; font-weight: 600; }
+.dd-hint span { display: inline-block; animation: dd-nudge 1.6s ease-in-out infinite; }
+@keyframes dd-nudge { 50% { transform: translateY(6px); } }
+/* the Library window of the first frame */
+.dd-frame { overflow: hidden; border: 1px solid rgba(94, 234, 212, .35); border-radius: 26px;
+  background: radial-gradient(600px 260px at 85% 0%, rgba(45, 212, 191, .16), transparent 70%), linear-gradient(170deg, #062b28, #03201e);
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8), 0 0 0 6px rgba(45, 212, 191, .05); }
+.dd-frame-bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border-bottom: 1px solid rgba(94, 234, 212, .16);
+  color: #9fd8cf; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+.dd-frame-bar i { width: 10px; height: 10px; border-radius: 50%; background: #f87171; }
+.dd-frame-bar i:nth-child(2) { background: #fbbf24; }
+.dd-frame-bar i:nth-child(3) { background: #34d399; }
+.dd-frame-bar span { margin-left: 8px; }
+/* a device: drawing panel + its name (the name shows only in the first frame) */
+.dd-dev { width: 400px; }
+.dd-dev .dv-art { border-radius: 22px; border: 1px solid rgba(94, 234, 212, .22); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .75); }
+.dd-cap { height: 40px; padding-top: 10px; text-align: center; font-weight: 600; font-size: 1.05rem; color: #fff; }
+/* the text of each device */
+.dd-num { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #2dd4bf; font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.dd-num b { color: #fff; font-size: 1rem; letter-spacing: 0; }
+.dd-txt h3 { margin: 0 0 10px; font-size: clamp(1.5rem, 2.8vw, 2.4rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: #fff; }
+.dd-txt p { margin: 0 0 14px; color: #a7d8d0; font-size: 1.02rem; font-weight: 300; line-height: 1.6; }
+.dd-txt ul { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.dd-txt li { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; color: #ecfdf9; }
+.dd-txt li::before { content: "✓"; display: grid; flex: none; place-items: center; width: 20px; height: 20px; margin-top: 3px; border-radius: 6px; background: #2dd4bf; color: #042f2e; font-size: .7rem; font-weight: 900; }
+.dd-more { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 12px 22px; border-radius: 999px; background: #2dd4bf; color: #042f2e; font-weight: 600; transition: transform .2s, background .2s; }
+.dd-more:hover { transform: translateY(-2px); background: #5eead4; }
+/* labels that pop up around the device in focus */
+.dd-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 10px; border: 1px solid rgba(94, 234, 212, .35); border-radius: 999px;
+  background: rgba(3, 32, 30, .88); backdrop-filter: blur(6px); color: #ccfbf1; font-size: .8rem; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .7); }
+.dd-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 0 4px rgba(94, 234, 212, .18); }
+/* which device is on screen: a row, clicking a dot jumps to that device */
+.dd-dots { display: flex; gap: 26px; padding: 10px 20px; border: 1px solid rgba(94, 234, 212, .16); border-radius: 999px; background: rgba(2, 21, 20, .72); backdrop-filter: blur(8px); }
+.dd-dots button { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: #9fd8cf; font: inherit; font-size: .8rem; cursor: pointer; }
+.dd-dots button i { width: 10px; height: 10px; border: 2px solid rgba(94, 234, 212, .5); border-radius: 50%; transition: background .3s, transform .3s; }
+.dd-dots button.on { color: #fff; }
+.dd-dots button.on i { border-color: #2dd4bf; background: #2dd4bf; transform: scale(1.25); }
+
+/* "Skip": past the story to Features */
+.dd-skip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(94, 234, 212, .3); border-radius: 999px;
+  background: rgba(2, 21, 20, .72); backdrop-filter: blur(8px); color: #ccfbf1; font-size: .85rem; font-weight: 600; transition: border-color .2s, color .2s; }
+.dd-skip:hover { border-color: #2dd4bf; color: #fff; }
+
+/* without the effect (the pre-rendered page, or "reduce motion"): a plain list, device and text side by side */
+.dd:not(.live) .dd-stage { padding: 56px 16px 72px; }
+.dd:not(.live) .dd-frame, .dd:not(.live) .dd-chips, .dd:not(.live) .dd-dots, .dd:not(.live) .dd-hint, .dd:not(.live) .dd-cap, .dd:not(.live) .dd-skip { display: none; }
+.dd:not(.live) .dd-scene { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: 1100px; margin: 64px auto 0; }
+.dd:not(.live) .dd-scene[data-side="right"] .dd-dev { order: 2; }
+.dd:not(.live) .dd-dev { width: 100%; }
+
+/* with the effect: one pinned screen under the site header; the script places and moves everything */
+.dd.live .dd-stage { position: sticky; top: var(--hd-h, 72px); height: calc(100vh - var(--hd-h, 72px)); height: calc(100svh - var(--hd-h, 72px)); overflow: hidden; }
+.dd.live .dd-scene, .dd.live .dd-chips { display: contents; }
+.dd.live .dd-intro, .dd.live .dd-frame, .dd.live .dd-dev, .dd.live .dd-txt, .dd.live .dd-chip, .dd.live .dd-dots, .dd.live .dd-skip {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+.dd.live .dd-txt { pointer-events: none; }
+.dd.live .dd-txt.on { pointer-events: auto; }
+.dd-txt.tight p { display: none; }
+.dd-txt.tighter .dd-more { display: none; }
+
+@media (max-width: 759px) {
+  .dd:not(.live) .dd-scene { grid-template-columns: 1fr; gap: 20px; margin-top: 48px; }
+  .dd:not(.live) .dd-scene[data-side="right"] .dd-dev { order: 0; }
+  .dd-txt h3 { margin-bottom: 8px; font-size: 1.45rem; }
+  .dd-txt p { margin-bottom: 10px; font-size: .95rem; line-height: 1.55; }
+  .dd-txt ul { gap: 5px; margin-bottom: 12px; font-size: .93rem; }
+  .dd-num { margin-bottom: 6px; font-size: .74rem; }
+  .dd-more { min-height: 42px; padding: 9px 18px; font-size: .94rem; }
+  .dd-chip { padding: 5px 10px 5px 8px; font-size: .7rem; }
+  .dd-dots { gap: 16px; padding: 7px 14px; }
+  .dd-dots button span { display: none; }
+}
+
+/* ---------- the four device drawings (also used by the scroll story above) ---------- */
+.dv-art { position: relative; aspect-ratio: 200 / 140; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(120% 90% at 85% 0%, rgba(45, 212, 191, .24), transparent 55%), linear-gradient(160deg, #0b3b37, #042f2e 72%); }
+.dv-art::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(94, 234, 212, .13) 1px, transparent 1.5px); background-size: 14px 14px; }
+.dv-svg { position: relative; display: block; width: 100%; height: 100%; }
+.dv-shell { fill: #0a2f2c; stroke: #5eead4; stroke-opacity: .55; stroke-width: 1.6; }
+.dv-screen { fill: #062220; stroke: #2dd4bf; stroke-opacity: .25; stroke-width: 1; }
+.dv-line { fill: none; stroke: #2dd4bf; stroke-opacity: .3; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dv-chip { fill: #0f4f49; stroke: #5eead4; stroke-opacity: .7; stroke-width: 1.4; }
+.dv-dim { fill: #2dd4bf; fill-opacity: .25; }
+.dv-hub { fill: #ccfbf1; }
+.dv-blade { fill: #99f6e4; fill-opacity: .5; }
+.dv-arm { fill: none; stroke: #5eead4; stroke-opacity: .55; stroke-width: 4; stroke-linecap: round; }
+.dv-gold { fill: #b88a2e; fill-opacity: .45; stroke: #fbbf24; stroke-opacity: .45; stroke-width: 1; }
+.dv-pins { stroke: #fcd34d; stroke-opacity: .7; stroke-width: 1.6; }
+.dv-shadow { fill: #000; fill-opacity: .35; transform-box: fill-box; transform-origin: center; animation: dv-shadow 3.2s ease-in-out infinite; }
+/* current running along the phone's traces */
+.dv-flow { fill: none; stroke: #99f6e4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 70;
+  filter: drop-shadow(0 0 3px #2dd4bf); animation: dv-flow 2.6s linear infinite; }
+.dv-flow-2 { animation-delay: -1.3s; }
+/* the laptop screen draws a circuit, holds it, fades and draws again */
+.dv-draw { fill: none; stroke: #5eead4; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 3px #2dd4bf); animation: dv-draw 3.8s ease-in-out infinite; }
+.dv-led { fill: #5eead4; filter: drop-shadow(0 0 4px #2dd4bf); animation: dv-pulse 2s ease-in-out infinite; }
+.dv-blink { animation-duration: 1.1s; }
+/* drone: hovers, propellers spin (neighbours turn the other way) */
+.dv-hover { animation: dv-bob 3.2s ease-in-out infinite; }
+.dv-rotor { animation: dv-spin .42s linear infinite; }
+.dv-fan { animation: dv-spin 1.6s linear infinite; }
+.dv-rotor-rev { animation-direction: reverse; }
+.dv-air { fill: none; stroke: #99f6e4; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 4 6; opacity: .7; animation: dv-air .9s linear infinite; }
+@keyframes dv-flow { to { stroke-dashoffset: -80; } }
+@keyframes dv-air { to { stroke-dashoffset: -10; } }
+@keyframes dv-draw { 0% { stroke-dashoffset: 100; opacity: 1; } 55%, 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes dv-pulse { 50% { opacity: .35; } }
+@keyframes dv-spin { to { transform: rotate(360deg); } }
+@keyframes dv-bob { 50% { transform: translateY(-7px); } }
+@keyframes dv-shadow { 50% { transform: scaleX(.82); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) {
+  .dd *, .dd *::before { animation: none !important; transition: none !important; }
+  .dv-draw { stroke-dashoffset: 0; }
+}

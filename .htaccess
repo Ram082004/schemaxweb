@@ -18,6 +18,9 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(hi/)?blog/[a-z0-9]+(-[a-z0-9]+)*/?$ __spa-fallback.html [L]
 
 # Never serve settings, database files or notes, even if one is uploaded by mistake
+# No folder listings (uploads/, images/, assets/ and the rest)
+Options -Indexes
+
 <FilesMatch "(^config(\.sample)?\.php$|^admin-settings\.json$|\.(sql|md|log|bak|ini)$)">
   Require all denied
 </FilesMatch>
@@ -26,8 +29,22 @@ RewriteRule ^(hi/)?blog/[a-z0-9]+(-[a-z0-9]+)*/?$ __spa-fallback.html [L]
 ErrorDocument 404 /404/index.html
 
 # Cache static assets
+# Basic protection headers for every page (the admin sends its own, stricter ones)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+  Header always unset X-Powered-By
+</IfModule>
+
+# The site's own fonts (app/fonts, built into assets/)
+AddType font/woff2 .woff2
+
 <IfModule mod_expires.c>
   ExpiresActive On
+  ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType image/webp "access plus 1 year"

@@ -3,25 +3,25 @@ import type { Post } from "../types";
 export default {
   slug: "open-xzz-pcb-boardview-file-on-windows",
   lang: "en",
-  title: "How to open an XZZ .pcb boardview file on Windows",
+  title: "How to open an XZZ PCB boardview file on Windows",
   description:
-    "Open an XZZ .pcb boardview on Windows 10 or 11: why double-clicking it fails, how to open boards from the Schemax library, and what to check if one won't load.",
+    "Open an XZZ PCB boardview on Windows 10 or 11: why double-clicking it fails, how to open boards from the Schemax library, and what to check if one won't load.",
   cluster: "files",
   pillar: true,
   date: "2026-12-17",
   cover: "board",
-  tag: "XZZ .pcb files",
+  tag: "XZZ PCB files",
   answer:
-    "Windows has no built-in program for XZZ .pcb boardview files, so double-clicking one does nothing useful. In Schemax, XZZ boards open from the app's cloud library: sign in, find the brand and model, and double-click the board file. It downloads and opens in its own tab, ready to search, flip and put next to the schematic.",
+    "Windows has no built-in program for XZZ PCB boardview files, so double-clicking one does nothing useful. In Schemax, XZZ boards open from the app's cloud library: sign in, find the brand and model, and double-click the board file. It downloads and opens in its own tab, ready to search, flip and put next to the schematic.",
   sections: [
     {
-      h: "What an XZZ .pcb file is",
+      h: "What an XZZ PCB file is",
       body: [
         {
-          p: "A boardview file is a map of a real phone board. It holds the outline of every part, every pad (the metal spot where a pin is soldered) and the net each pad belongs to. A net is one electrical connection: all the pads joined together by copper. XZZ is one of the boardview formats used widely in mobile repair, and its files usually end in **.pcb**.",
+          p: "A boardview file is a map of a real phone board. It holds the outline of every part, every pad (the metal spot where a pin is soldered) and the net each pad belongs to. A net is one electrical connection: all the pads joined together by copper. XZZ is one of the boardview formats used widely in mobile repair.",
         },
         {
-          p: "The .pcb extension causes most of the confusion. Several PCB design programs also save files ending in .pcb, so Windows may offer the wrong program, or none at all. The data inside an XZZ file is encoded, so it is not a picture or a text file either. Notepad shows junk and a photo viewer refuses it. You need a boardview viewer that reads the XZZ format.",
+          p: "The file type causes most of the confusion. Several PCB design programs save their files with the same ending as XZZ boards, so Windows may offer the wrong program, or none at all. The data inside an XZZ file is encoded, so it is not a picture or a text file either. Notepad shows junk and a photo viewer refuses it. You need a boardview viewer that reads the XZZ format.",
         },
         { p: "Once an XZZ board opens, this is what you get:" },
         {
@@ -60,7 +60,7 @@ export default {
             "Open Schemax and sign in with your username and password, or with Google.",
             "Click **Library** on the tool rail on the left. The library is organised by brand, then by model.",
             "Open the brand folder, then the model folder. You can also type the model name in the library search box to go straight to it.",
-            "Find the board file. XZZ boards end in .pcb. The schematic, when the library has one for that model, is a separate file.",
+            "Find the board file. The schematic, when the library has one for that model, is a separate file.",
             "Double-click the board file. A download card shows the progress, and the board opens in its own tab.",
             "To open several files at once, select them and open them together. You can keep up to 10 boards and 10 schematics open at the same time.",
           ],
@@ -69,7 +69,7 @@ export default {
           p: "Each file opens from the library and is held in memory while you work, so switching between tabs is instant. There is no loose copy in a folder to keep track of, and no old copy to open by mistake next month.",
         },
         {
-          note: "A .pcb file copied onto your PC from somewhere else does not open in Schemax. If you drop one on the window, the app tells you that boards and PDFs open from the library. Find the model in the library instead.",
+          note: "A board file copied onto your PC from somewhere else does not open in Schemax. If you drop one on the window, the app tells you that boards and PDFs open from the library. Find the model in the library instead.",
         },
       ],
     },
@@ -119,7 +119,7 @@ export default {
           table: {
             head: ["What you see", "What to do"],
             rows: [
-              ["Windows opens the .pcb file in another program, or nothing happens", "Windows does not know the XZZ format. Open the board from the Schemax library instead of from File Explorer."],
+              ["Windows opens the board file in another program, or nothing happens", "Windows does not know the XZZ format. Open the board from the Schemax library instead of from File Explorer."],
               ["Schemax won't start on Windows 11", "Smart App Control may be blocking it. Open Windows Security → App & browser control → Smart App Control settings, turn it off, then restart the PC."],
               ["Sign-in works, but files won't download", "Downloads come from a different server than sign-in, and a firewall, antivirus or proxy may block it. Open Help and run **Check my connection**."],
               ["The tab opens but the board does not load", "The download may have been cut short. Close the tab and open the file again from the library."],
@@ -136,27 +136,27 @@ export default {
     },
   ],
   mistakes: [
-    "Renaming a .pcb file or changing its extension to make it open. The data inside stays XZZ data, and renaming only confuses Windows further.",
+    "Renaming a board file or changing its file type to make it open. The data inside stays XZZ data, and renaming only confuses Windows further.",
     "Trusting a board without checking the board code. A different revision can move parts and change net names.",
     "Looking for a part on one side only. Flip the board with Switch board side before you decide a part is missing.",
     "Blaming the file when the network is the problem. If sign-in works but downloads fail, run Check my connection first.",
   ],
   faq: [
     {
-      q: "Can I open an XZZ .pcb file without installing anything?",
+      q: "Can I open an XZZ PCB file without installing anything?",
       a: "No. Windows has no built-in viewer for XZZ boardview files. You need a boardview program, and in Schemax the boards open from its cloud library.",
     },
     {
-      q: "Can Schemax open a .pcb file that is already on my PC?",
-      a: "No. Schemax opens XZZ .pcb boards from its own library. If the model you need is missing, use Request a file on the Home tab.",
+      q: "Can Schemax open a board file that is already on my PC?",
+      a: "No. Schemax opens XZZ boards from its own library. If the model you need is missing, use Request a file on the Home tab.",
     },
     {
-      q: "Is an XZZ .pcb file the same as a PCB design file?",
+      q: "Is an XZZ PCB file the same as a PCB design file?",
       a: "No. The extension is the same, but an XZZ boardview is a repair map: parts, pads, nets and sometimes readings. It is not a file for designing or making boards.",
     },
     {
       q: "Which board formats does Schemax open?",
-      a: "XZZ .pcb boards and SSX boards, both from the Schemax cloud library.",
+      a: "XZZ boards and SSX boards, both from the Schemax cloud library.",
     },
     {
       q: "Does Schemax run on Windows 7 or 32-bit Windows?",

@@ -24,7 +24,7 @@ export default {
           p: "A boardview is not a photo. You see outlines, pads and labels, not solder and chips. Some boards also come with a photo of the real board that you can show underneath, which is covered below.",
         },
         {
-          p: "In Schemax, boardviews open from the cloud library, organised by brand and model. XZZ .pcb and SSX boards are supported. See [how to open an XZZ .pcb boardview file on Windows](/blog/open-xzz-pcb-boardview-file-on-windows/) for the steps.",
+          p: "In Schemax, boardviews open from the cloud library, organised by brand and model. XZZ and SSX boards are supported. See [how to open an XZZ PCB boardview file on Windows](/blog/open-xzz-pcb-boardview-file-on-windows/) for the steps.",
         },
       ],
     },

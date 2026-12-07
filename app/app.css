@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "./styles/art.css";
 
+/* Fonts are served from this site (app/fonts), not from Google: no extra servers to reach before text shows,
+   which matters most on slow connections. One variable file per font covers every weight; the browser only
+   downloads the latin-ext part when a page uses one of its characters (₹ for example). */
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("./fonts/jetbrains-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("./fonts/jetbrains-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("./fonts/outfit-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("./fonts/outfit-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 /* =====================================================================
    SCHEMAX THEME — the one place to change colours, fonts and sizes.
    Components use the token names below (bg-page, text-ink, border-line,
@@ -60,6 +68,9 @@
 }
 
 @theme {
+  /* WhatsApp's own greens, only for WhatsApp links and buttons */
+  --color-wa: #25d366;
+  --color-wa-deep: #128c7e;
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   /* Tailwind's teal-50 … teal-950 is the brand palette for always-dark areas
@@ -97,6 +108,8 @@
   .btn-dark { @apply bg-deep text-on-deep hover:bg-deep-hover; }
   .btn-ghost { @apply border-white/35 text-white hover:bg-white/10; }
   .btn-line { @apply border border-line text-ink hover:bg-soft; }
+  /* WhatsApp button: WhatsApp green with the white mark (the same greens as the round corner button) */
+  .btn-wa { @apply bg-[linear-gradient(150deg,#3ee67f,#1DAA61_48%,#128C7E)] text-white shadow-[0_10px_24px_-8px_rgba(18,140,126,.65)] hover:brightness-110; }
 
   /* Body of a post: the admin's HTML posts and the guide files' sections (Rich.tsx) share this reading style. */
   .post-html { @apply text-[1.05rem] leading-[1.8] text-ink/85; counter-reset: sec; overflow-wrap: break-word; }
@@ -197,7 +210,7 @@
 }
 
 /* ---------- Download: dive into the monitor (see Download.tsx) ---------- */
-.dl-track { position: relative; height: 230vh; }
+.dl-track { position: relative; height: 170vh; }
 .dl-stage {
   position: sticky; top: var(--hd-h, 68px); overflow: hidden;
   height: calc(100vh - var(--hd-h, 68px)); height: calc(100svh - var(--hd-h, 68px));

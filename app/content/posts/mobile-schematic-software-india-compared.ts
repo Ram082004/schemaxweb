@@ -76,7 +76,7 @@ export default {
         {
           ul: [
             "Schematic and board side by side with cross-search: double-click a net or part in one, and Schemax finds it in the other. Our [cross-search guide](/blog/schematic-to-board-cross-search/) shows how it works.",
-            "It opens XZZ .pcb boardview files and SSX boards, with diode readings, airwires, layers and a board photo overlay.",
+            "It opens XZZ and SSX boardview files, with diode readings, airwires, layers and a board photo overlay.",
             "A cloud library sorted by brand and model, inside the app.",
             "Prices in rupees, paid inside the app by UPI or card, with no reseller in between.",
             "Step-by-step guides on this site, in English and in [Hindi](/hi/blog/mobile-schematic-kaise-padhe/).",

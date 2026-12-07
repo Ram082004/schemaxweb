@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { data, Link } from "react-router";
+import { data, Link, useNavigate } from "react-router";
 import type { Route } from "./+types/blog-post";
 import { MiniCard } from "~/components/blog/Cards";
 import { Blocks, Inline } from "~/components/blog/Rich";
@@ -15,6 +15,9 @@ import { PLANS, SITE, absUrl, seo } from "~/lib/site";
 
 // One guide. English at /blog/<slug>/, Hindi at /hi/blog/<slug>/. Runs at build time (pre-rendered).
 export function loader({ params }: Route.LoaderArgs) {
+  // Stand-in address for builds with no live post yet (react-router.config.ts): a noindex page that sends
+  // visitors on to /blog/. (A pre-rendered redirect is not possible without a server.)
+  if (params.slug === "no-guides-yet") return { none: true as const };
   if (params.lang && params.lang !== "hi") throw data(null, { status: 404 });
   const post = findPost(params.slug, params.lang === "hi" ? "hi" : "en");
   if (!post) throw data(null, { status: 404 });
@@ -120,7 +123,7 @@ const T = {
 };
 
 export const meta: Route.MetaFunction = ({ loaderData }) => {
-  if (!loaderData) return [{ title: `Guide not found | ${SITE.name}` }, { name: "robots", content: "noindex" }];
+  if (!loaderData || "none" in loaderData) return [{ title: `Guide not found | ${SITE.name}` }, { name: "robots", content: "noindex" }];
   const { post, image, twin } = loaderData;
   const path = postPath(post);
   const modified = post.updated ?? post.date;
@@ -177,7 +180,28 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   });
 };
 
+type GuideData = Exclude<Route.ComponentProps["loaderData"], { none: true }>;
+
 export default function BlogPost({ loaderData }: Route.ComponentProps) {
+  return "none" in loaderData ? <NoPost /> : <Guide loaderData={loaderData} />;
+}
+
+/** The stand-in page (see the loader): goes straight on to the blog. */
+function NoPost() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    void navigate("/blog/", { replace: true });
+  }, [navigate]);
+  return (
+    <div className="wrap grid min-h-[50vh] place-items-center py-20 text-center text-muted">
+      <p>
+        No guide here. <Link to="/blog/" className="font-semibold text-brand">See all guides →</Link>
+      </p>
+    </div>
+  );
+}
+
+function Guide({ loaderData }: { loaderData: GuideData }) {
   const { twin, newer, older, related: more } = loaderData;
   const { post, mins } = useFreshPost(loaderData.post, loaderData.mins, loaderData.live);
   const t = T[post.lang];

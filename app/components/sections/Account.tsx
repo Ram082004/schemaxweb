@@ -4,7 +4,7 @@ import { Icon } from "../Icon";
 import { Reveal } from "../Reveal";
 import { SectionHead } from "./SectionHead";
 
-/** Worded as on the app's own Sign in and Register screens (see public/images/schemax-signin.png). */
+/** Worded as on the app's own Sign in and Register screens (see public/images/schemax-signin.webp). */
 const STEPS = [
   { t: "Download and install", d: "Get Schemax Schematics for Windows 10 or 11 from this site and open it." },
   { t: "Register in the app", d: "Press Register on the sign-in screen. Verify your email with a 6-digit code, or sign up with Google. Then choose a username, add your phone number and set a password." },
@@ -23,7 +23,7 @@ function SignInShot() {
     <figure className="rounded-[28px] bg-[radial-gradient(circle_at_85%_0%,rgba(255,255,255,.5),transparent_45%),linear-gradient(150deg,#ccfbf1,#5eead4)] p-5 sm:p-8 dark:bg-[radial-gradient(circle_at_85%_0%,rgba(45,212,191,.3),transparent_50%),linear-gradient(150deg,#0f766e,#042f2e)]">
       <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px]">
         <img
-          src={asset("/images/schemax-signin.png")}
+          src={asset("/images/schemax-signin.webp")}
           alt="Schemax Schematics sign-in screen: username or email, password, Sign In, Register, HWID Reset and Sign in with Google"
           width={385}
           height={570}
@@ -74,7 +74,7 @@ export function Account() {
             </Reveal>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link to="/#download" className="btn btn-dark max-sm:w-full"><Icon name="win" className="h-5 w-5" />Download for Windows</Link>
-              <a href={SITE.whatsapp} target="_blank" rel="noopener" className="btn btn-line max-sm:w-full"><Icon name="chat" className="h-5 w-5" />Help on WhatsApp</a>
+              <a href={SITE.whatsapp} target="_blank" rel="noopener" className="btn btn-line max-sm:w-full"><Icon name="wa" className="h-5 w-5 text-wa-deep dark:text-wa" />Help on WhatsApp</a>
             </div>
           </div>
           <Reveal>

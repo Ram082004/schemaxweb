@@ -72,6 +72,7 @@ const TOTAL = String(CARDS.length).padStart(2, "0");
  * to the centre from the left or the right (alternating) as it arrives.
  */
 export function AboutCards({ head = true }: { head?: boolean }) {
+  const H = head ? "h3" : "h2"; // the next heading level under the section title (or the page title)
   const cards = CARDS.map((c, i) => {
     const light = i === CARDS.length - 1;
     const stack =
@@ -89,7 +90,7 @@ export function AboutCards({ head = true }: { head?: boolean }) {
           <span className={`mb-[18px] inline-block rounded-full border px-3.5 py-1.5 text-[.78rem] font-semibold uppercase tracking-[.12em] ${light ? "border-transparent bg-teal-950 text-teal-200" : "border-teal-100/25 bg-white/10"}`}>
             {c.tag}
           </span>
-          <h3 className="mb-4 text-[clamp(1.8rem,3.6vw,2.7rem)] leading-[1.08] tracking-[-0.03em]">{c.h}</h3>
+          <H className="mb-4 text-[clamp(1.8rem,3.6vw,2.7rem)] leading-[1.08] tracking-[-0.03em]">{c.h}</H>
           <p className={`text-[1.08rem] ${light ? "text-[#42514f]" : "font-light text-teal-100"}`}>{c.p}</p>
         </div>
         {c.vis}

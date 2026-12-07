@@ -219,14 +219,14 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
 
 function MenuContacts() {
   const rows: { href: string; icon: IconName; t: string }[] = [
-    { href: SITE.whatsapp, icon: "chat", t: `WhatsApp ${SITE.whatsappLabel}` },
+    { href: SITE.whatsapp, icon: "wa", t: `WhatsApp ${SITE.whatsappLabel}` },
     { href: SITE.youtube, icon: "yt", t: "YouTube @SchemaxSchematics" },
   ];
   return (
     <div className="mt-auto grid gap-2 border-t border-teal-300/15 pt-[18px] text-[.95rem] text-teal-100">
       {rows.map((r) => (
         <a key={r.icon} href={r.href} target="_blank" rel="noopener" className="flex min-h-9 items-center gap-2.5 hover:text-white">
-          <Icon name={r.icon} className="h-[18px] w-[18px] text-teal-300" />{r.t}
+          <Icon name={r.icon} className={`h-[18px] w-[18px] ${r.icon === "wa" ? "text-wa" : "text-teal-300"}`} />{r.t}
         </a>
       ))}
     </div>

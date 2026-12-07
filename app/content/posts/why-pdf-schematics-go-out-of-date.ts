@@ -34,7 +34,7 @@ export default {
         { p: "Most technicians collect schematics over years. Along the way, the copies pick up problems:" },
         {
           ul: [
-            "**No version in the file name.** After a few forwards, a file called schematic.pdf or final(2).pdf tells you nothing about which board it covers.",
+            "**No version in the file name.** After a few forwards, a file called \"schematic\" or \"final (2)\" tells you nothing about which board it covers.",
             "**Fixes never reach old copies.** When a mistake in a file is corrected, every copy already saved keeps the mistake.",
             "**Missing or mixed pages.** Files get split, cut down or joined with another model's pages along the way.",
             "**Scanned pages.** Some copies are pictures of pages, so text search finds nothing and you are back to scrolling.",

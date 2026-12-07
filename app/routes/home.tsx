@@ -3,6 +3,7 @@ import { SITE, seo } from "~/lib/site";
 import { Hero } from "~/components/sections/Hero";
 import { AboutCards } from "~/components/sections/AboutCards";
 import { Features } from "~/components/sections/Features";
+import { Devices } from "~/components/sections/Devices";
 import { Process } from "~/components/sections/Blocks";
 import { Pricing } from "~/components/sections/Pricing";
 import { Download } from "~/components/sections/Download";
@@ -12,9 +13,9 @@ import { Account } from "~/components/sections/Account";
 
 export const meta: Route.MetaFunction = () =>
   seo({
-    title: "Schemax Schematics — Schematics & BoardView for Mobile Repair Technicians",
+    title: "Schemax Schematics: Schematics & BoardView for Mobile Repair",
     description:
-      "Schemax Schematics brings schematic diagrams, BoardView, PCB layers, component search and diode readings together in one Windows app for mobile phone repair technicians.",
+      "One Windows app for schematics and BoardView: part search, PCB layers and diode readings for phones, laptops, drones and GPUs. Plans from ₹99.",
     path: "/",
     jsonLd: { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: `${SITE.url}/`, inLanguage: "en-IN", publisher: { "@id": `${SITE.url}/#org` } },
   });
@@ -25,6 +26,7 @@ export default function Home() {
     <>
       <Hero />
       <AboutCards />
+      <Devices />
       <Features />
       <Process />
       <Pricing />

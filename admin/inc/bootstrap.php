@@ -92,7 +92,10 @@ function db(): PDO
 function is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
-        || (string)($_SERVER['SERVER_PORT'] ?? '') === '443';
+        || (string)($_SERVER['SERVER_PORT'] ?? '') === '443'
+        // Behind the host's proxy / CDN the request can reach PHP as plain http. Its https note is trusted only to
+        // make the session cookie Secure and send HSTS: a faked header can only make the attacker's own cookie stricter.
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
 }
 
 function client_ip(): string
@@ -144,16 +147,27 @@ function data_dir(): string
     }
     $dir = (string)config('data_dir', '');
     if ($dir === '') {
-        $dir = rtrim(sys_get_temp_dir(), '/\\') . '/schemax-admin-' . substr(hash('sha256', SITE_ROOT), 0, 12);
+        // Next to config.php (outside public_html), not the server's shared temp folder: on shared hosting other
+        // accounts could reach that, and these files hold the sign-in limits and the codes already used.
+        $cfg = config_file();
+        $dir = $cfg ? dirname($cfg) . '/admin-data/private'
+            : rtrim(sys_get_temp_dir(), '/\\') . '/schemax-admin-' . substr(hash('sha256', SITE_ROOT), 0, 12);
     }
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
         fail_page('Cannot create the admin data folder. Set data_dir in config.php to a writable folder.');
+    }
+    // In case the folder ever sits inside the website: nothing in it can be opened from a browser.
+    foreach ([$dir, dirname($dir)] as $d) {
+        if (str_contains($d, 'admin-data') && !is_file($d . '/.htaccess')) {
+            @file_put_contents($d . '/.htaccess', "Require all denied\n");
+        }
     }
     return $dir;
 }
 
 function send_security_headers(): void
 {
+    header_remove('X-Powered-By'); // do not tell the world the PHP version
     header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');

@@ -5,16 +5,14 @@ import type { Route } from "./+types/root";
 import { SITE, asset } from "./lib/site";
 import { themeBootScript } from "./lib/theme";
 import "./app.css";
+import outfitLatin from "./fonts/outfit-latin.woff2?url";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap",
-  },
+  // The main font starts downloading with the page, so text switches to it sooner.
+  { rel: "preload", href: outfitLatin, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+  // Tab icon and home-screen icon: the light logo on a dark teal tile (readable on light and dark tab bars).
   { rel: "icon", href: asset("/favicon.png"), type: "image/png" },
-  { rel: "apple-touch-icon", href: asset("/images/logo.png") },
+  { rel: "apple-touch-icon", href: asset("/apple-touch-icon.png") },
   { rel: "alternate", type: "application/rss+xml", title: "Schemax Schematics Blog", href: asset("/blog/rss.xml") },
 ];
 
@@ -45,8 +43,12 @@ function InstantPageScroll() {
     void getComputedStyle(html).scrollBehavior; // apply it now, before React Router scrolls (back/forward)
     // New page from a link: be at the top before the first paint, instantly.
     if (nav === "PUSH" && !hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    // A glide that was still running when the link was clicked can carry on into the new page: check once more.
+    const again = requestAnimationFrame(() => {
+      if (nav === "PUSH" && !hash && window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
     const t = window.setTimeout(() => { html.style.scrollBehavior = ""; }, 600);
-    return () => { window.clearTimeout(t); html.style.scrollBehavior = ""; };
+    return () => { cancelAnimationFrame(again); window.clearTimeout(t); html.style.scrollBehavior = ""; };
   }, [pathname]);
   return null;
 }
